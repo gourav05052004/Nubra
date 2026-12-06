@@ -1,9 +1,9 @@
 # Final QA & Domain Verification Report — Nubra SLBM Prototype
 
 **Project:** Nubra Product Management Intern Take-Home Assignment — *SLBM Page & First Lending Order Journey*  
-**Live Deployment:** https://nubra-omega.vercel.app/ *(HTTP 200 verified, public access, no login)*  
+**Live Deployment:** https://nubra-five.vercel.app/ *(HTTP 200 verified, public access, no login)*  
 **GitHub Repository:** https://github.com/gourav05052004/Nubra  
-**Verification Date:** December 6, 2026
+**Verification Date:** December 7, 2026
 
 ---
 
@@ -36,7 +36,7 @@ Researched official **NSE India** (`nseindia.com`) and **NSE Clearing Limited (N
 | Parameter | Official NSE / NCL SLBS Rule | Prototype Representation |
 |---|---|---|
 | **Fee Quotation** | Quoted in `₹ per share` (price-time priority order matching) | Replaced annualised `% p.a.` with `₹/share` across all screens |
-| **Contract Series** | 12 monthly series (`01`–`12`), reverse-leg on **1st Thursday** of expiry month (or next working day); shorter `R3` (`T+3`) series for F&O stocks | Fixed monthly series (`SLBS-JAN27`, `SLBS-FEB27`, `SLBS-MAR27`) with fixed reverse-leg dates |
+| **Contract Series** | 12 monthly series (`01`–`12`), reverse-leg on **1st Tuesday** of expiry month (subject to applicable settlement calendar); shorter `R3` (`T+3`) series for F&O stocks | Fixed monthly series (`SLBS-JAN27`: `05 Jan 2027`, `SLBS-FEB27`: `02 Feb 2027`, `SLBS-MAR27`: `02 Mar 2027`). Other variants (`R3` and full 12-month series) are explicitly outside simulated v1 scope. |
 | **Permitted Lot Size** | `1` share | All eligible stocks use lot size `1` (removed unsupported ITC 100-lot assumption) |
 | **Trading Hours** | `9:00 AM – 5:00 PM IST` (SLBS segment) | Reflected in documentation & FAQ context |
 | **Early Recall** | Placed as Early Recall order on SLBS terminal; 1st leg settles `T+1` (not instant); `R3` series excluded | Simulated recall processing & settlement; no instant or guaranteed `T+2` claim |
@@ -73,3 +73,10 @@ All checks were run after the final code edit:
 3. **Final Legal & Risk Disclosure Copy:** Wording for central counterparty protection, borrower default auction/close-out, and corporate action foreclosure/pro-rata fee refunds.
 4. **Early Recall Eligibility & Cut-off Windows:** Exact operational cut-off times and series eligibility (`01`–`12` vs `R3`).
 5. **Tax Reporting:** Capital gains / other-income tax treatment for SLBM fees (out of scope for v1).
+
+---
+
+## 6. Official References
+
+1. **NSE India — Securities Lending and Borrowing Scheme (SLBS) Product & Contract Specifications:** Trading hours (`9:00 AM – 5:00 PM IST`), permitted lot size (`1` share), monthly series (`01`–`12`), first-Tuesday reverse-leg schedule, and `R3` shorter-tenure series (`nseindia.com`).
+2. **NSE Clearing Limited (NCL) — SLBS Settlement, Early Recall, Default & Corporate Actions:** `T+1` first-leg settlement, Early Recall order mechanics, reverse-leg auction (`Settlement Type 'Q'`) / close-out, and dividend pass-through vs. mandatory foreclosure rules (`nseclearing.in`).

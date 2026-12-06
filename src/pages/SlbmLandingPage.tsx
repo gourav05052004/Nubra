@@ -626,6 +626,14 @@ export function SlbmLandingPage() {
                 </div>
               ))}
             </div>
+
+            <p className="text-small text-text-3 mt-4 max-w-3xl">
+              Monthly series shown above follow NSE SLBS first-Tuesday
+              reverse-leg settlement dates (subject to the applicable settlement
+              calendar). Other NSE SLBS variants — such as the full 12-month
+              series (01–12) and shorter-tenure R3 (T+3) series for F&amp;O
+              stocks — are outside the simulated v1 scope.
+            </p>
           </div>
         </section>
 

@@ -303,7 +303,7 @@ verbatim to /PROMPTS.md.
    - Applied the 5-color Neubrutalist Cool Ledger palette (`#04080F` Ink Black, `#507DBC` Glaucous, `#A1C6EA` Powder Blue, `#BBD1EA` Pale Sky, `#DAE3E5` Alabaster Grey) with sharp `0px` geometry, and created the `/` Home landing hub with the 5-step guided journey.
 2. **Audit-Driven Functional & Financial Accuracy Fixes:**
    - Implemented idempotent share-accounting reconciliation (`total`, `pledged`, `reserved`, `lent`, `available`) across holdings and orders.
-   - Replaced annualised `% p.a.` fees with `₹/share` fees and fixed monthly SLBS contract series (`SLBS-JAN27/FEB27/MAR27`) aligned with official NSE / NCL SLBS rules (lot size `1`, first-Thursday reverse-leg settlement, non-guaranteed recall timelines).
+   - Replaced annualised `% p.a.` fees with `₹/share` fees and fixed monthly SLBS contract series (`SLBS-JAN27/FEB27/MAR27` with first-Tuesday reverse-leg dates `05 Jan / 02 Feb / 02 Mar 2027`) aligned with official NSE / NCL SLBS rules (lot size `1`, non-guaranteed recall timelines).
    - Fixed strict inline validation on `/slbm/lend/:symbol`, preserved selected series from `/slbm` estimator, fixed `F3` partial-match remainder actions, and implemented `F5` simulated recall settlement.
 3. **10-Phase UI/UX & Typography Refinement:**
    - Separated typography roles (`IBM Plex Sans` for headings, prose, explanations, and buttons; `IBM Plex Mono` with `tabular-nums` for symbols, rupee figures, quantities, and tags).

@@ -28,26 +28,26 @@ const SEED_ORDERS: LendOrder[] = [
     price: 1840,
     seriesCode: "SLBS-JAN27",
     tenureMonths: 1,
-    tenureDays: 32,
-    reverseLegDate: "04 Dec 2026",
+    tenureDays: 28,
+    reverseLegDate: "05 Jan 2027",
     feeMode: "market",
     feePerShare: 3,
     feePerShareBand: [2.4, 3.6],
     status: "Closed",
-    createdAt: "04 Nov 2026",
-    updatedAt: "04 Dec 2026",
-    returnDate: "04 Dec 2026",
-    elapsedDays: 32,
+    createdAt: "08 Dec 2026",
+    updatedAt: "05 Jan 2027",
+    returnDate: "05 Jan 2027",
+    elapsedDays: 28,
     earnedToDate: 150,
     lenderType: "first_time",
     statusHistory: [
-      { status: "Submitted", at: "04 Nov 2026" },
-      { status: "Pending", at: "04 Nov 2026" },
-      { status: "Matched", at: "04 Nov 2026" },
-      { status: "Active", at: "04 Nov 2026" },
+      { status: "Submitted", at: "08 Dec 2026" },
+      { status: "Pending", at: "08 Dec 2026" },
+      { status: "Matched", at: "08 Dec 2026" },
+      { status: "Active", at: "08 Dec 2026" },
       {
         status: "Closed",
-        at: "04 Dec 2026",
+        at: "05 Jan 2027",
         note: "50 shares returned to demat; ₹150 gross lending fee settled.",
       },
     ],
@@ -251,13 +251,22 @@ export const useSlbmStore = create<SlbmStore>((set, get) => ({
           String(t.months) === seriesCode
       ) ?? TENURE_OPTIONS[2]; // Mar 2027 recommended default
 
+    const isF1PledgedDemo =
+      get().demoScenario === "f1_rejected" &&
+      holding.pledgedQty > 0 &&
+      prefillQty === undefined;
     const rawQty =
       prefillQty !== undefined
         ? prefillQty
+        : isF1PledgedDemo
+        ? holding.totalQty
         : holding.availableQty > 0
         ? holding.availableQty
         : 0;
-    const clampedQty = Math.max(0, Math.min(holding.availableQty, rawQty));
+    const maxAllowed = isF1PledgedDemo
+      ? holding.totalQty
+      : holding.availableQty;
+    const clampedQty = Math.max(0, Math.min(maxAllowed, rawQty));
     const seriesBand = getSeriesFeeBand(
       holding.feePerShareBand,
       chosenSeries.feeScale

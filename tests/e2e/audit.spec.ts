@@ -49,9 +49,38 @@ test.describe("C2, C3, C4: Invariants, Accessibility, Contrast & Visual Screens"
           }
         }
 
+        if (r.name === "order-ticket" && vp.name === "desktop") {
+          const ticketDialog = page.getByRole("dialog");
+          await ticketDialog.screenshot({
+            path: path.join(SCREENS_DIR, `${vp.name}-${r.name}.png`),
+          });
+        } else {
+          await page.screenshot({
+            path: path.join(SCREENS_DIR, `${vp.name}-${r.name}.png`),
+            fullPage: true,
+          });
+        }
+      }
+
+      // Capture focused desktop SLBM sections (Hero + Estimator, Safety + Earn vs Give Up)
+      if (vp.name === "desktop") {
+        await page.goto("/slbm");
+        await page.waitForTimeout(300);
         await page.screenshot({
-          path: path.join(SCREENS_DIR, `${vp.name}-${r.name}.png`),
-          fullPage: true,
+          path: path.join(SCREENS_DIR, "desktop-slbm-hero.png"),
+          fullPage: false,
+        });
+        await page.getByText("See what your shares could earn").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await page.screenshot({
+          path: path.join(SCREENS_DIR, "desktop-slbm-estimator.png"),
+          fullPage: false,
+        });
+        await page.locator("#safety").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await page.screenshot({
+          path: path.join(SCREENS_DIR, "desktop-slbm-safety-tradeoffs.png"),
+          fullPage: false,
         });
       }
 
@@ -162,15 +191,19 @@ test.describe("C2, C3, C4: Invariants, Accessibility, Contrast & Visual Screens"
         fullPage: true,
       });
 
-      // F1 Rejected status banner contrast & screenshot (use SPA nav so state persists)
+      // F1 Rejected status banner contrast & screenshot (reset so RELIANCE 100 total / 12 pledged / 88 avail is used)
       await page.getByRole("button", { name: /Demo controls/i }).click();
+      await page.getByRole("button", { name: /Reset all data/i }).click();
+      await page.waitForTimeout(200);
       await page.getByRole("button", { name: /Force rejected \(F1\)/i }).click();
       await page.getByRole("button", { name: "Close Demo controls" }).click();
+      await page.waitForTimeout(200);
       const menuBtn = page.getByRole("button", { name: /Menu/i });
       if (await menuBtn.isVisible()) {
         await menuBtn.click();
+        await page.waitForTimeout(150);
       }
-      await page.getByRole("link", { name: "SLBM", exact: true }).click();
+      await page.getByRole("link", { name: "SLBM", exact: true }).first().click();
       await page.getByRole("link", { name: /^Lend$/i }).first().click();
       await reviewBtn.scrollIntoViewIfNeeded();
       await reviewBtn.click();

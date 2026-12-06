@@ -25,6 +25,7 @@ export function OrderTicketPage() {
     orders,
     draft,
     demoUnavailableSymbol,
+    demoScenario,
     startDraft,
     updateDraft,
     refreshHoldings,
@@ -114,6 +115,11 @@ export function OrderTicketPage() {
     activeSeries.feeScale
   );
 
+  const maxQty =
+    demoScenario === "f1_rejected" && holding.pledgedQty > 0
+      ? holding.totalQty
+      : availableQty;
+
   // Strict inline quantity validation (no silent reset)
   const parsedQty = Number(qtyInput);
   const isQtyWhole =
@@ -127,7 +133,7 @@ export function OrderTicketPage() {
         "0 available shares left to lend (all shares are pledged, reserved, or currently lent).";
     } else if (!isQtyWhole || parsedQty < 1) {
       qtyError = "Enter a whole number of at least 1 share.";
-    } else if (parsedQty > availableQty) {
+    } else if (parsedQty > maxQty) {
       qtyError = `Exceeds available shares (${availableQty} available of ${holding.totalQty} total).`;
     }
   }

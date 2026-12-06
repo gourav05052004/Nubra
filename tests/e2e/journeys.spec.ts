@@ -262,7 +262,7 @@ for (const vp of VIEWPORTS) {
       await page.getByRole("button", { name: "Request recall" }).first().click();
       await page.getByRole("button", { name: "Confirm recall request" }).click();
       await expect(page.getByText(/Recall requested \(F5\)/i)).toBeVisible();
-      await expect(page.getByText(/Series progress: 12 \/ 88 days/i)).toBeVisible();
+      await expect(page.getByText(/Series progress: 12 \/ 86 days/i)).toBeVisible();
       await page.getByRole("link", { name: "View status" }).first().click();
       await expect(page.getByText(/Recall processing \(F5\)/i)).toBeVisible();
       await page.getByRole("button", { name: /Simulate recall settlement/i }).click();
