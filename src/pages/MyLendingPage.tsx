@@ -12,6 +12,7 @@ import { IllustrativeTag } from "@/components/IllustrativeTag";
 import { useSlbmStore } from "@/state/store";
 import { LendOrder } from "@/state/orderMachine";
 import { estimateEarnings } from "@/lib/estimate";
+import { formatINR } from "@/lib/format";
 
 type LendingTab = "Active" | "Pending" | "Closed";
 
@@ -189,7 +190,9 @@ export function MyLendingPage() {
                             Tenure progress: {elapsedDays} / {order.tenureDays}{" "}
                             days
                           </span>
-                          <span>{progressPct}%</span>
+                          <span>
+                            {progressPct}% · Est. total {formatINR(projectedTotal)}
+                          </span>
                         </div>
                         <div className="w-full h-2.5 bg-ground border border-hairline">
                           <div
@@ -198,6 +201,13 @@ export function MyLendingPage() {
                           />
                         </div>
                       </div>
+
+                      {order.status === "Recalled" && (
+                        <div className="bg-status-warn-tint text-status-warn p-3 text-small font-mono">
+                          Early recall submitted — shares return in T+2
+                          settlement days; you keep fees earned until return.
+                        </div>
+                      )}
                     </div>
 
                     {/* Cumulative earnings area chart */}

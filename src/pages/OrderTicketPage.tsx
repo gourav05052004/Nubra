@@ -237,9 +237,11 @@ export function OrderTicketPage() {
         className="w-full md:max-w-xl bg-surface text-text max-h-[94vh] overflow-y-auto shadow-[0_-8px_0_0_#00000014] md:shadow-none md:border md:border-text"
       >
         {/* Top bar */}
-        <div className="sticky top-0 z-10 bg-surface px-6 py-4 border-b border-hairline flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-surface px-6 py-3.5 border-b border-hairline flex items-center justify-between">
           <div>
-            <div className="text-small text-text-3">Lend order ticket</div>
+            <div className="text-small text-text-3 font-mono">
+              Step 1 of 2 · Lend order ticket
+            </div>
             <h1 id="ticket-title" className="text-h2">
               {holding.symbol} · {formatINR(holding.price)}
             </h1>
@@ -254,7 +256,7 @@ export function OrderTicketPage() {
           </button>
         </div>
 
-        <div className="p-6 pb-20 md:pb-6 space-y-6">
+        <div className="p-5 pb-20 md:pb-5 space-y-4">
           {/* F4: Shares unavailable at order time */}
           {isUnavailable && (
             <StatusBanner
@@ -398,7 +400,7 @@ export function OrderTicketPage() {
                     type="button"
                     onClick={() => handleTenureChange(opt.months, opt.days)}
                     aria-pressed={selected}
-                    className={`min-h-[68px] h-full p-3 text-left flex flex-col justify-between transition-colors ${
+                    className={`min-h-[68px] h-full p-2 sm:p-3 text-left flex flex-col justify-between transition-colors ${
                       selected
                         ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
                         : "hover:bg-surface/60"
@@ -413,7 +415,7 @@ export function OrderTicketPage() {
                       )}
                     </div>
                     {opt.recommended ? (
-                      <span className="inline-block w-fit text-[14px] font-mono font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
+                      <span className="inline-block w-fit max-w-full font-display text-[13px] font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
                         Recommended
                       </span>
                     ) : (

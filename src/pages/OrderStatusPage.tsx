@@ -59,6 +59,18 @@ export function OrderStatusPage() {
     order.tenureDays
   );
 
+  const parsedCustomFee = parseFloat(newFeeInput);
+  const validCustomFee =
+    !Number.isNaN(parsedCustomFee) && parsedCustomFee > 0 ? parsedCustomFee : order.feePct;
+  const modifiedFeeEst = estimateEarnings(
+    order.status === "PartiallyMatched"
+      ? Math.max(1, order.qty - order.matchedQty)
+      : order.qty,
+    order.price,
+    [Math.max(0.1, validCustomFee - 0.1), validCustomFee + 0.1],
+    order.tenureDays
+  );
+
   const handleSaveModifiedFee = () => {
     const parsed = parseFloat(newFeeInput);
     if (!Number.isNaN(parsed) && parsed > 0) {
@@ -343,12 +355,17 @@ export function OrderStatusPage() {
         {/* Inline fee modifier */}
         {editingFee && (
           <div className="bg-surface p-5 border border-text space-y-3">
-            <label
-              htmlFor="modify-fee-input"
-              className="block text-small font-medium"
-            >
-              New annualised fee (% p.a.)
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="modify-fee-input"
+                className="block text-small font-medium"
+              >
+                New annualised fee (% p.a.)
+              </label>
+              <span className="text-small font-mono text-text-2">
+                Est. earnings: <strong>{modifiedFeeEst.formattedRange}</strong> (not guaranteed)
+              </span>
+            </div>
             <div className="flex flex-wrap gap-2">
               <input
                 id="modify-fee-input"
@@ -436,6 +453,14 @@ export function OrderStatusPage() {
                 <span className="text-text-2">Quantity</span>
                 <span className="font-medium">{order.qty} shares</span>
               </div>
+              {order.status === "PartiallyMatched" && (
+                <div className="flex justify-between">
+                  <span className="text-text-2">Matched / Pending</span>
+                  <span className="font-medium">
+                    {order.matchedQty} matched · {order.qty - order.matchedQty} pending
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-text-2">Est. earnings</span>
                 <span className="font-medium">{orderEst.formattedRange}</span>
@@ -456,6 +481,10 @@ export function OrderStatusPage() {
                       ? "Your offer stays in the SLBM order book until a borrower matches. If unmatched at the end of the session, your shares remain completely free in your demat account."
                       : order.status === "Active" || order.status === "Matched"
                       ? "Your shares are locked until maturity and accrue the lending fee daily. You can track earnings or request an early recall from My Lending."
+                      : order.status === "PartiallyMatched"
+                      ? `Your ${order.matchedQty} matched shares are already locked and accruing. You can keep the remaining ${order.qty - order.matchedQty} shares pending, lower their fee, or cancel the remainder.`
+                      : order.status === "Expired"
+                      ? "No shares were locked. Lower your fee to improve borrower match odds, set an alert, or return to Holdings."
                       : order.status === "Rejected"
                       ? "Fix the share quantity using the button above to re-submit with your available unpledged shares."
                       : "Check My Lending for your full history of active, pending, and closed lends."}

@@ -153,7 +153,7 @@ export function EarningsEstimator({
                 type="button"
                 onClick={() => handleSelectTenure(opt.months)}
                 aria-pressed={selected}
-                className={`min-h-[64px] h-full px-3 py-2.5 text-left flex flex-col justify-between transition-colors ${
+                className={`min-h-[64px] h-full px-2 sm:px-3 py-2.5 text-left flex flex-col justify-between transition-colors ${
                   selected
                     ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
                     : "hover:bg-surface/60"
@@ -168,7 +168,7 @@ export function EarningsEstimator({
                   )}
                 </div>
                 {opt.recommended ? (
-                  <span className="inline-block w-fit text-[14px] font-mono font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
+                  <span className="inline-block w-fit max-w-full font-display text-[13px] font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
                     Recommended
                   </span>
                 ) : (

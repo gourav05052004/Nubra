@@ -44,13 +44,20 @@ const FAQ_ITEMS = [
   },
 ];
 
-const SETTLEMENT_LOGOS = [
-  "Exchange (Placeholder)",
-  "Clearing Corp (Placeholder)",
-  "CDSL (Placeholder)",
-  "NSDL (Placeholder)",
-  "Nubra OMS (Placeholder)",
-  "DP Custody (Placeholder)",
+const SETTLEMENT_PARTICIPANTS = [
+  { name: "NSE SLBM", role: "Exchange book" },
+  { name: "NSCCL", role: "Clearing corp" },
+  { name: "CDSL", role: "Depository" },
+  { name: "NSDL", role: "Depository" },
+  { name: "Nubra OMS", role: "Order routing" },
+  { name: "DP Custody", role: "Demat block" },
+];
+
+const FOUR_QUESTIONS = [
+  { num: "01", q: "Is it safe?", hint: "Clearing corp guaranteed", href: "#safety" },
+  { num: "02", q: "What do I earn?", hint: "Rupees on your shares", href: "#eligible-shares" },
+  { num: "03", q: "What do I give up?", hint: "Lock-in & voting pause", href: "#tradeoffs" },
+  { num: "04", q: "Can I get out?", hint: "Early recall in T+2", href: "#recall" },
 ];
 
 export function SlbmLandingPage() {
@@ -245,24 +252,59 @@ export function SlbmLandingPage() {
           </div>
         </section>
 
-        {/* 3. Logo cloud (--ground-inverse) */}
+        {/* 3. Settlement Infrastructure & 4-Question Narrative Strip (--ground-inverse) */}
         <section className="bg-ground-inverse text-text-inverse band-pad">
-          <div className="container-page">
-            <div className="flex flex-wrap items-center gap-2 text-small text-text-inverse/80 mb-6">
-              <span>
-                How lending is settled — 6 placeholder settlement participants
-              </span>
-              <IllustrativeTag inverse />
+          <div className="container-page space-y-8">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-small text-text-inverse/80 mb-5">
+                <span>
+                  How lending is settled — regulated clearing &amp; depository chain
+                </span>
+                <IllustrativeTag inverse />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                {SETTLEMENT_PARTICIPANTS.map((p) => (
+                  <div
+                    key={p.name}
+                    className="border border-text-inverse/35 px-3 py-3.5 text-center"
+                  >
+                    <div className="font-mono font-medium text-small text-text-inverse">
+                      {p.name}
+                    </div>
+                    <div className="font-mono text-[13px] text-text-inverse/80 mt-0.5">
+                      {p.role}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {SETTLEMENT_LOGOS.map((label) => (
-                <div
-                  key={label}
-                  className="border border-text-inverse/40 px-3 py-4 text-center font-mono text-small text-text-inverse"
-                >
-                  {label}
-                </div>
-              ))}
+
+            <div className="pt-6 border-t border-text-inverse/20">
+              <div className="text-small font-mono uppercase tracking-wider text-text-inverse/80 mb-3">
+                Four questions answered before you lend
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {FOUR_QUESTIONS.map((item) => (
+                  <a
+                    key={item.num}
+                    href={item.href}
+                    className="border border-text-inverse/35 p-4 no-underline hover:bg-text-inverse/10 transition-colors flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-center justify-between text-small font-mono text-text-inverse/80">
+                      <span>{item.num}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="font-display font-semibold text-lg text-text-inverse">
+                        {item.q}
+                      </div>
+                      <div className="text-small font-mono text-text-inverse/80 mt-0.5">
+                        {item.hint}
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -330,10 +372,14 @@ export function SlbmLandingPage() {
                             <span className="text-small text-text-3">
                               {h.name}
                             </span>
+                            <span className="text-[13px] font-mono px-2 py-0.5 bg-ground border border-hairline text-text-2">
+                              {h.demandLabel}
+                            </span>
                           </div>
                           <div className="text-small text-text-2 mt-1 font-mono">
-                            {freeQty} free shares · LTP {formatINR(h.price)} ·{" "}
-                            {h.demandLabel}
+                            {freeQty} free shares
+                            {h.pledgedQty > 0 ? ` (${h.pledgedQty} pledged)` : ""} · LTP{" "}
+                            {formatINR(h.price)}
                           </div>
                         </div>
 
@@ -388,34 +434,64 @@ export function SlbmLandingPage() {
               </div>
               <SafetyCard />
               <EarnVsGiveUpCard />
+
+              {/* Question 4: Can I get out? */}
+              <div
+                id="recall"
+                className="bg-surface p-6 border border-hairline flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div className="space-y-1 max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-small font-mono uppercase tracking-wider text-text-3">
+                      04 · Can I get out?
+                    </span>
+                    <IllustrativeTag />
+                  </div>
+                  <h3 className="text-h2">
+                    Early recall anytime in T+2 settlement days
+                  </h3>
+                  <p className="text-small text-text-2">
+                    Plans changed and need to sell? Submit a recall request from{" "}
+                    <strong>My Lending</strong>. Your shares return in T+2
+                    settlement days, and you keep the lending fee accrued up to
+                    recall settlement.
+                  </p>
+                </div>
+                <Link to="/slbm/my-lending" className="btn-secondary shrink-0">
+                  See My Lending
+                </Link>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 bg-surface p-6 border border-hairline flex flex-col justify-between gap-4">
-                <div className="flex items-center justify-between text-small text-text-3">
-                  <span>Placeholder: photo to come</span>
+                <div className="flex items-center justify-between text-small text-text-3 font-mono">
+                  <span>Order ticket anatomy · 3 decisions only</span>
                   <IllustrativeTag variant="badge" />
                 </div>
-                {/* Geometric square ledger SVG artwork (no fake photos) */}
+                {/* Geometric square ledger SVG artwork showing smart defaults */}
                 <svg
-                  viewBox="0 0 420 120"
+                  viewBox="0 0 420 132"
                   className="w-full h-auto block"
                   role="img"
                   aria-label="Three-decision order ticket geometric diagram"
                 >
                   <desc>
                     Three equal square blocks representing Quantity, Tenure, and
-                    Fee decisions.
+                    Fee decisions with smart defaults.
                   </desc>
-                  <rect x="0" y="10" width="128" height="100" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
-                  <rect x="146" y="10" width="128" height="100" fill="#b9dbfd" stroke="#000000" strokeWidth="1.5" />
-                  <rect x="292" y="10" width="128" height="100" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
-                  <text x="16" y="40" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">01</text>
-                  <text x="16" y="68" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Quantity</text>
-                  <text x="162" y="40" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#323232">02</text>
-                  <text x="162" y="68" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Tenure</text>
-                  <text x="308" y="40" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">03</text>
-                  <text x="308" y="68" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Fee</text>
+                  <rect x="0" y="10" width="128" height="110" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
+                  <rect x="146" y="10" width="128" height="110" fill="#b9dbfd" stroke="#000000" strokeWidth="1.5" />
+                  <rect x="292" y="10" width="128" height="110" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
+                  <text x="16" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">01</text>
+                  <text x="16" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Quantity</text>
+                  <text x="16" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#323232">Max free</text>
+                  <text x="162" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#323232">02</text>
+                  <text x="162" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Tenure</text>
+                  <text x="162" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#000000">3 months</text>
+                  <text x="308" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">03</text>
+                  <text x="308" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Fee</text>
+                  <text x="308" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#323232">Market rate</text>
                 </svg>
                 <div className="text-small text-text-2">
                   The order ticket asks only 3 things: quantity in lots, tenure,
@@ -439,12 +515,15 @@ export function SlbmLandingPage() {
           </div>
         </section>
 
-        {/* 8. Testimonials (--ground-inverse): Fictional sample quotes */}
+        {/* 8. Testimonials (--ground-inverse): Illustrative investor perspectives */}
         <section className="bg-ground-inverse text-text-inverse band-pad">
           <div className="container-page">
-            <div className="text-small text-text-inverse/80 mb-6">
-              Fictional sample quotes (illustrative placeholders — not real
-              customers)
+            <div className="flex flex-wrap items-center gap-2 text-small text-text-inverse/80 mb-6">
+              <span>
+                Illustrative investor perspectives (sample personas — not real
+                customers)
+              </span>
+              <IllustrativeTag inverse />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -455,15 +534,18 @@ export function SlbmLandingPage() {
                   decision.&rdquo;
                 </p>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 border border-text-inverse/50 flex items-center justify-center text-[11px] text-center">
-                    Avatar
+                  <div
+                    className="w-10 h-10 border border-text-inverse/50 flex items-center justify-center font-mono text-small font-medium"
+                    aria-hidden="true"
+                  >
+                    AM
                   </div>
                   <div className="text-small">
                     <div className="font-medium">
-                      A. Mehta [Fictional sample]
+                      A. Mehta · Illustrative persona
                     </div>
-                    <div className="text-text-inverse/70">
-                      Long-term investor · Placeholder
+                    <div className="text-text-inverse/80">
+                      Long-term investor · 4-yr RELIANCE holder
                     </div>
                   </div>
                 </div>
@@ -474,8 +556,8 @@ export function SlbmLandingPage() {
                   &ldquo;When my first order didn&apos;t match immediately, the
                   status screen told me why and suggested a lower fee.&rdquo;
                 </p>
-                <div className="text-small text-text-inverse/80">
-                  R. Nair [Fictional sample]
+                <div className="text-small text-text-inverse/80 font-mono">
+                  R. Nair · Illustrative persona
                 </div>
               </div>
 
@@ -484,8 +566,8 @@ export function SlbmLandingPage() {
                   &ldquo;No jargon wall. Three choices and a plain summary
                   before I confirmed.&rdquo;
                 </p>
-                <div className="text-small text-text-inverse/80">
-                  S. Kulkarni [Fictional sample]
+                <div className="text-small text-text-inverse/80 font-mono">
+                  S. Kulkarni · Illustrative persona
                 </div>
               </div>
             </div>
@@ -502,8 +584,9 @@ export function SlbmLandingPage() {
               </div>
               <h2 className="text-h1 mb-2">Pick a lending duration</h2>
               <p className="text-base text-text-2">
-                Platform service fee is illustrative (₹0 placeholder). Choose
-                the tenure that fits how long you plan to hold.
+                Nubra platform fee is ₹0 (illustrative — exchange &amp; DP
+                charges at actuals). Choose the tenure that fits how long you
+                plan to hold.
               </p>
             </div>
 

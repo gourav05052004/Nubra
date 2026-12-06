@@ -98,6 +98,9 @@ export function ReviewPage() {
         </div>
 
         <div>
+          <div className="text-small uppercase tracking-wider text-text-3 font-mono mb-1">
+            Step 2 of 2 · Review &amp; consent
+          </div>
           <h1 className="text-h1 mb-2">Review &amp; confirm</h1>
           <p className="text-base text-text-2 max-w-2xl">
             Check the receipt ledger and trade-offs before placing your SLBM
@@ -167,7 +170,7 @@ export function ReviewPage() {
                 <IllustrativeTag />
               </div>
               <div className="space-y-2">
-                <ReceiptRow label="Nubra platform fee" value="₹0 (placeholder)" />
+                <ReceiptRow label="Nubra platform fee" value="₹0 (illustrative)" />
                 <ReceiptRow
                   label="Exchange / DP charges"
                   value="At actuals"

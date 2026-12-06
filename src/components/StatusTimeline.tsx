@@ -85,16 +85,36 @@ export function StatusTimeline({
         const isLast = idx === STEPS.length - 1;
 
         let labelText = step.label;
+        let detailText = step.detail;
+        let historyStatus: OrderStatus = step.key as OrderStatus;
+
         if (step.key === "Matched" && status === "PartiallyMatched") {
           labelText = `Partially matched (${matchedQty}/${totalQty})`;
+          detailText = `${matchedQty} of ${totalQty} shares matched and earning; ${Math.max(
+            0,
+            totalQty - matchedQty
+          )} shares open in the book.`;
+          historyStatus = "PartiallyMatched";
         } else if (step.key === "Pending" && status === "Rejected") {
           labelText = "Rejected at validation";
+          detailText =
+            "Validation failed — free demat shares were below order quantity. No shares locked.";
+          historyStatus = "Rejected";
         } else if (step.key === "Pending" && status === "Expired") {
           labelText = "No borrower matched yet";
+          detailText =
+            "Session window closed with no matching borrower. Your shares remain free.";
+          historyStatus = "Expired";
         } else if (step.key === "Pending" && status === "Cancelled") {
           labelText = "Cancelled";
+          detailText =
+            "Cancelled before matching. Your shares remain free in demat.";
+          historyStatus = "Cancelled";
         } else if (step.key === "Submitted" && status === "Checking") {
           labelText = "Checking order status";
+          detailText =
+            "Verifying order status via idempotent order key — no duplicate submit.";
+          historyStatus = "Checking";
         }
 
         return (
@@ -152,7 +172,7 @@ export function StatusTimeline({
                 {(() => {
                   const match = [...statusHistory]
                     .reverse()
-                    .find((h) => h.status === step.key);
+                    .find((h) => h.status === historyStatus);
                   return match ? (
                     <span className="text-[13px] font-mono text-text-3">
                       {match.at}
@@ -160,7 +180,7 @@ export function StatusTimeline({
                   ) : null;
                 })()}
               </div>
-              <p className="text-small text-text-3 mt-0.5">{step.detail}</p>
+              <p className="text-small text-text-3 mt-0.5">{detailText}</p>
             </div>
           </li>
         );

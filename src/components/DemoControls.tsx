@@ -224,8 +224,53 @@ export function DemoControls() {
             </div>
           </div>
         ) : (
-          <div className="p-4 overflow-y-auto flex-1">
-            <div className="flex items-center justify-between mb-3">
+          <div className="p-4 overflow-y-auto flex-1 space-y-3">
+            {/* Live Funnel & Guardrail snapshot tied to the PM metrics spec */}
+            <div className="bg-surface p-3 border border-hairline space-y-2">
+              <div className="text-[13px] font-mono uppercase tracking-wider text-text-3">
+                Live funnel &amp; guardrails
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[13px] font-mono">
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">Landing</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_landing_viewed").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">Ticket</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_ticket_opened").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">Placed</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_order_placed").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">Matched</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_order_matched").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">G1 Recalls</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_recall_requested").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                  <span className="text-text-2">G2 Rejects</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_order_rejected").length}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
               <span className="text-small text-text-3">
                 PRD §4.4 analytics stream
               </span>

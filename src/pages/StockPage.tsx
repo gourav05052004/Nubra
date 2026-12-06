@@ -138,13 +138,28 @@ export function StockPage() {
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button type="button" disabled className="btn-secondary flex-1">
-                Buy more (out of scope)
-              </button>
-              <button type="button" disabled className="btn-secondary flex-1">
-                Sell (out of scope)
-              </button>
+            <div className="space-y-2 pt-2">
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled
+                  title="Spot equity trading is disabled in this SLBM prototype"
+                  className="btn-secondary flex-1"
+                >
+                  Buy more
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  title="Spot equity trading is disabled in this SLBM prototype"
+                  className="btn-secondary flex-1"
+                >
+                  Sell
+                </button>
+              </div>
+              <div className="text-[13px] font-mono text-text-3">
+                Spot Buy/Sell disabled in this SLBM prototype
+              </div>
             </div>
           </div>
         </div>
@@ -169,7 +184,7 @@ export function StockPage() {
                   guaranteed · {est.timestamp}). Shares stay yours.
                 </p>
               </div>
-              <div className="shrink-0">
+              <div className="shrink-0 flex flex-wrap gap-3">
                 <Link
                   to={`/slbm?stock=${holding.symbol}`}
                   onClick={() =>
@@ -182,6 +197,18 @@ export function StockPage() {
                 >
                   <span>Explore SLBM</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to={`/slbm/lend/${holding.symbol}`}
+                  onClick={() =>
+                    track("slbm_lend_tapped", {
+                      symbol: holding.symbol,
+                      source: "stock_banner_direct",
+                    })
+                  }
+                  className="btn-inverse-outline w-full md:w-auto"
+                >
+                  Lend {freeQty} shares
                 </Link>
               </div>
             </div>

@@ -241,6 +241,11 @@ export function HoldingsPage() {
                       </Link>
                       <span className="text-small text-text-3">{h.name}</span>
                       <MiniSparkline series={h.priceSeries} symbol={h.symbol} />
+                      {h.eligible && (
+                        <span className="text-[13px] font-mono px-2 py-0.5 bg-ground border border-hairline text-text-2">
+                          {h.demandLabel}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-small text-text-2 font-mono">
@@ -328,9 +333,15 @@ export function HoldingsPage() {
                 </div>
 
                 {!h.eligible && showReason && (
-                  <div className="mt-4 pt-3 border-t border-hairline text-small text-text-2">
-                    <strong>Why {h.symbol} is not eligible:</strong>{" "}
-                    {h.ineligibleReason}
+                  <div className="mt-4 pt-3 border-t border-hairline text-small text-text-2 space-y-1">
+                    <div>
+                      <strong>Why {h.symbol} is not eligible:</strong>{" "}
+                      {h.ineligibleReason}
+                    </div>
+                    <div className="text-text-3">
+                      You can hold and trade these shares normally; only
+                      exchange-listed unpledged shares can be lent on SLBM.
+                    </div>
                   </div>
                 )}
               </div>
