@@ -1,97 +1,144 @@
-# Nubra SLBM Prototype — "Earn a fee on shares you already hold"
+# Nubra SLBM — Page & First Lending Order Journey
 
-A clickable, mobile-first (`390px`) and desktop-ready (`1440px`) prototype for the **SLBM (Securities Lending and Borrowing Mechanism) page & first lending order journey** at Nubra.
+> **Product Management Intern Take-Home Assignment**  
+> **Core Thesis:** *"This is not an order-form problem. It is a trust and comprehension gap."*
 
-Built from `/docs/Nubra_SLBM_PRD.md`, `/docs/Nubra_SLBM_Tech_Stack.md` (Section A), and `/docs/DESIGN.md`. Mock data only; no backend.
-
----
-
-## Live Demo & Repository
-
-- **Live Prototype:** https://nubra-five.vercel.app/ (public access, no login required)
-- **GitHub Repository:** https://github.com/gourav05052004/Nubra
-- **Reviewer Guide:** [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)
-- **Final QA & Domain Report:** [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md)
-
-### GitHub Repo "About" Suggestion
-
-- **Description:** `Clickable mobile-first & desktop prototype for Nubra's SLBM/SLBS (Securities Lending & Borrowing) page and first lending order journey — Neubrutalist Cool Ledger UI, React + TypeScript + Vite + Zustand.`
-- **Topics:** `slbm`, `slbs`, `fintech`, `react`, `typescript`, `tailwindcss`, `zustand`, `playwright`, `prototype`
-
-## Reviewer guide
-
-1. **Open `/holdings`** to inspect eligible vs. ineligible shares, idle days, and portfolio lendable value.
-2. **Follow the happy path** on `RELIANCE`: tap `Earn on idle shares` → review the SLBM landing page & estimator → configure quantity, tenure, and fee on `/slbm/lend/RELIANCE` → consent and place the order on `/slbm/review` → watch `Submitted → Pending → Matched → Active` on `/slbm/order/:id` → manage it in `/slbm/my-lending` and test **F5 Early Recall** (`Request recall` → `Simulate recall settlement` → `Closed` → `Lend again`).
-3. **Use `Demo controls`** (bottom-right) to test failure and edge states (`F1` rejected / pledged shares, `F2` unmatched / expired, `F3` partial match, `F4`–`F7`) and inspect the live analytics Event log.
-
-## Tech
-
-- **Frontend:** React 18, TypeScript, Vite (lazy-loaded routes, `base: "/"`), Tailwind CSS (`#DAE3E5` / `#A1C6EA` / `#BBD1EA` / `#507DBC` / `#04080F` Neubrutalist Cool Ledger tokens), Framer Motion, Lucide React
-- **State & Persistence:** Zustand + pure order state machine (`src/state/orderMachine.ts`), idempotent share-accounting reconciliation (`total`, `pledged`, `reserved`, `lent`, `available`), `sessionStorage` rehydration with graceful `/slbm` fallback
-- **Typography:** Self-hosted IBM Plex Sans & IBM Plex Mono via `@fontsource` (`font-display: swap`)
-- **Quality & Hosting:** ESLint, unit tests, Playwright E2E + axe-core + WCAG 2 / APCA contrast audit, Vercel (`vercel.json`) & Netlify (`public/_redirects`) SPA routing
+[![Live Prototype](https://img.shields.io/badge/Live_Prototype-nubra--five.vercel.app-507DBC?style=for-the-badge)](https://nubra-five.vercel.app/)
+[![Playwright E2E](https://img.shields.io/badge/Playwright_E2E-15%2F15_Passing-14532D?style=for-the-badge)](tests/e2e/journeys.spec.ts)
+[![Accessibility](https://img.shields.io/badge/WCAG_2_AA-axe--core_0_Violations-04080F?style=for-the-badge)](tests/e2e/audit.spec.ts)
 
 ---
 
-## How to Run
+## Quick Links for Reviewers
+
+| Resource | Purpose | Link |
+|---|---|---|
+| **Live Interactive Prototype** | Public deployment (no login required, desktop & mobile) | [https://nubra-five.vercel.app/](https://nubra-five.vercel.app/) |
+| **Final Case-Study Submission** | Complete 4-artifact PM submission + AI prompts appendix | [Nubra_SLBM_Submission_Final.docx](Nubra_SLBM_Submission_Final.docx) |
+| **2-Minute Reviewer Guide** | Step-by-step happy path, `F5` Early Recall & `F1`–`F7` walkthrough | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) |
+| **Final QA & Domain Report** | Bugs fixed, NSE/NCL SLBS verification, test results & compliance items | [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md) |
+| **AI Prompts Log** | Verbatim build, design, audit & refinement prompts | [PROMPTS.md](PROMPTS.md) |
+
+---
+
+## 1. Product Thesis & Why This Exists
+
+Long-term buy-and-hold investors keep equity shares in their demat accounts for years while those shares sit idle. India's **Securities Lending and Borrowing Mechanism (SLBM / SLBS)** allows shareholders to earn a `₹/share` lending fee on idle shares, yet retail participation stays low when brokers present SLBM like an institutional derivatives terminal.
+
+Instead of opening with a dense order form, this prototype starts from the user's **existing holdings** and answers four trust questions in order before asking for a commitment:
+
+1. **Is it safe?** — Exchange clearing corporation (`NSCCL / NCL`) acts as central counterparty and collects borrower collateral under clearing rules.
+2. **What do I earn?** — Concrete `₹/share` and illustrative rupee ranges on the user's actual unpledged holdings (never abstract annualised `% p.a.` promises).
+3. **What do I give up?** — Side-by-side at equal visual weight: shares cannot be sold or margin-pledged while lent, voting rights pause, and corporate actions follow exchange rules.
+4. **Can I get out?** — Early recall is available from **My Lending** under exchange/clearing rules (clearly framed as *not instant*).
+
+### Solution Choice
+- **Chosen:** **Holdings-led guided journey** — surfaces personalised rupee potential on owned shares, resolves trust and trade-offs upfront, and limits order entry to **three defaulted decisions** (Quantity, Monthly Series, Lending Fee).
+- **Deferred to v2:** One-tap auto-lending (too risky before manual trust and compliance/operations workflows are proven).
+
+---
+
+## 2. End-to-End User Flow & Visual Preview
+
+![SLBM User Journey Flow Diagram](docs/screens/flow-diagram.png)
+
+<details>
+<summary><strong>Preview Key Prototype Screens (Captured at 1440×900)</strong></summary>
+
+| Home Hub (`/`) | Holdings Discovery (`/holdings`) |
+|---|---|
+| ![Home](docs/screens/desktop-home.png) | ![Holdings](docs/screens/desktop-holdings.png) |
+
+| SLBM Hero & Estimator (`/slbm`) | 3-Decision Order Ticket (`/slbm/lend/RELIANCE`) |
+|---|---|
+| ![SLBM Hero](docs/screens/desktop-slbm-hero.png) | ![Order Ticket](docs/screens/desktop-order-ticket.png) |
+
+| Review & Consent (`/slbm/review`) | Failure Recovery F1: Pledged Shares |
+|---|---|
+| ![Review](docs/screens/desktop-review.png) | ![F1 Rejected](docs/screens/desktop-f1-rejected.png) |
+
+</details>
+
+---
+
+## 3. Financial & NSE SLBS Accuracy
+
+Aligned with official **NSE India** (`nseindia.com`) and **NSE Clearing Limited** (`nseclearing.in`) SLBS specifications:
+
+| Domain Parameter | Official NSE / NCL Rule | Prototype Implementation |
+|---|---|---|
+| **Fee Quotation** | Quoted in `₹ per share` (price-time priority matching) | All screens quote `₹/share`; removed annualised `% p.a.` estimates |
+| **Permitted Lot Size** | `1` share | Lot size `1` across all eligible stocks |
+| **Monthly Contract Series** | 12 monthly series (`01`–`12`), reverse-leg on **1st Tuesday** of expiry month (subject to settlement calendar) | Fixed 2027 series: `SLBS-JAN27` (`05 Jan 2027`), `SLBS-FEB27` (`02 Feb 2027`), `SLBS-MAR27` (`02 Mar 2027`). `R3` (`T+3`) and full `01`–`12` series are outside simulated v1 scope |
+| **Trading Hours** | `9:00 AM – 5:00 PM IST` (SLBS segment) | Documented in specs & QA report |
+| **Charges Transparency** | Brokerage, exchange, clearing, DP & GST apply | Gross fee clearly separated from `Not calculated in this prototype` / `Subject to confirmation` charges (never shown as `₹0`) |
+| **Early Recall** | Early Recall order placed on SLBS terminal; 1st leg settles `T+1` (not instant) | Simulated recall flow (`F5`) preserving elapsed progress; no guaranteed `T+2` promise |
+| **Corporate Actions** | Cash dividends passed through via NCL; bonus/merger actions trigger mandatory foreclosure with pro-rata fee refund | Explicitly distinguished in the *What you earn / What you give up* cards |
+
+---
+
+## 4. Application Route Map
+
+| Route | Screen | Key Capabilities |
+|---|---|---|
+| `/` | **Home Hub** | Portfolio gross fee snapshot, 5-step guided journey (`01` highlighted), 4 trust questions, and 3-stock preview. |
+| `/holdings` | **Holdings** | Context-aware opportunity banner (responsive to `Not eligible` filter), consistent simulated `Total / Available / Pledged / Reserved / Lent` badges, sparklines, and idle-days bars. |
+| `/stock/:symbol` | **Stock Detail** | 12-week price chart, holding breakdown, and contextual SLBM entry prompt for eligible stocks. |
+| `/slbm` | **SLBM Landing** | Live cycling ticket preview, 6-node clearing chain, personalised `₹/share` estimator, `Is it safe?`, equal-weight `Earn vs Give Up`, 3 monthly series cards, 6 FAQs, and `F6` empty state. |
+| `/slbm/lend/:symbol` | **Order Ticket** | 3 decisions (Quantity, Monthly Series, Market/Custom `₹/share` fee) with strict inline validation, fee-vs-market gauge, and reverse-leg lock-in bar. |
+| `/slbm/review` | **Review & Consent** | Receipt ledger slip, explicit unconfirmed charges disclosure, idempotency key, and consent-gated CTA (`"Please acknowledge the lending risks to continue"`). |
+| `/slbm/order/:id` | **Order Status** | Square-node vertical timeline (`Submitted → Pending → Matched & Settling → Active Lending`), `Not reached` indicators on rejected/cancelled steps, inline `Modify fee`, and `F1`–`F3`/`F5`/`F7` recovery. |
+| `/slbm/my-lending` | **My Lending** | `Active` / `Pending` / `Closed` tabs, accrued gross earnings, `Request recall` (`F5`), and `Lend again` on closed orders. |
+
+---
+
+## 5. Failure & Edge-State Coverage (`Demo controls`)
+
+Click **`Demo controls`** (bottom-right on any screen) to deterministically test all failure states and inspect the live funnel `Event log`:
+
+| State | Trigger | Behaviour & Deterministic Recovery |
+|---|---|---|
+| **F1. Rejected** | `RELIANCE`: `100` requested when `12` of `100` shares are pledged (`88` available) | Red banner (`"12 of your 100 shares are pledged"`), no shares locked, unreached steps marked `Not reached`, and 1-tap **`Adjust to 88 shares`**. |
+| **F2. Unmatched** | No borrower matches in window | Amber/neutral state (`"No borrower yet. This is normal."`), reserved shares released, **`Lower ₹/sh fee`** retry, **`Set alert`**, or **`Cancel`**. |
+| **F3. Partial Match** | `60%` matched, `40%` pending | Two-segment progress bar; **`Keep pending`**, **`Cancel remainder`**, or **`Lower fee for remainder`**. |
+| **F4. Unavailable** | `0` free shares left before submit | Inline warning, disabled CTA, and **`Refresh free quantity`**. |
+| **F5. Early Recall** | User requests recall from **My Lending** | Preserves elapsed progress, clarifies non-instant clearing rules, and offers **`Simulate recall settlement`** → `Closed` → **`Lend again`**. |
+| **F6. Empty State** | `0` eligible shares in portfolio | Hides all stock-specific estimates/CTAs across `/slbm` in favour of a unified empty state. |
+| **F7. Timeout** | Connection drops after `Place lending order` | `"We're checking if your order went through"` using an idempotency key to prevent duplicate orders. |
+
+---
+
+## 6. Metrics & Business Impact Framework
+
+- **North Star Metric:** **Monthly Unique Successful Lenders** — unique users whose **first-leg securities settlement is completed** during the calendar month (tracked separately for **first-time** and **repeat** lenders; strictly distinguishing *Submitted*, *Matched*, *First-leg settled*, *Active*, and *Reverse-leg settled*).
+- **10-Step Conversion Funnel:** Tracks `Eligible holdings discovered → SLBM landing opened → Safety/earnings explored → Estimator used → Ticket opened → Reviewed → Submitted → Matched → First-leg settled → Repeat lending (60d)` with explicit denominators and initial-hypothesis thresholds.
+- **Guardrails:**
+  - **G1 (Informed Consent & Understanding):** Uses 7-day early recall patterns as a *diagnostic metric* (separating valid liquidity needs from comprehension gaps) alongside complaints per 1,000 lenders.
+  - **G2 (Order Integrity & Financial Correctness):** Tracks stale-balance rejections, unresolved timeout incidents, and share-accounting reconciliation mismatches.
+
+---
+
+## 7. Tech Stack, Testing & Local Setup
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS (`Neubrutalist Cool Ledger` 5-color tokens, `0px` border radius), Framer Motion, Lucide React
+- **State:** Zustand + pure order state machine (`src/state/orderMachine.ts`), idempotent `reconcileHoldingsWithOrders()` share accounting, `sessionStorage` persistence
+- **Typography:** Self-hosted `@fontsource/ibm-plex-sans` (prose, headings, buttons, disclosures) & `@fontsource/ibm-plex-mono` (`tabular-nums` for figures, symbols, dates, tags)
+- **Verification:** ESLint, custom hardcoded-estimate unit guard (`tests/unit/noHardcodedEstimates.mjs`), and Playwright E2E + `axe-core` + WCAG 2 AA contrast suite across `1440×900` and `390×844`
 
 ```bash
+# Install dependencies & run local dev server
 npm install
 npm run dev
+
+# Verification suite
+npm run test:unit   # Scans 26 UI files for hardcoded ₹ estimates & placeholders
+npm run lint        # ESLint
+npm run build       # TypeScript check + Vite production bundle
+npm run test:e2e    # 15 Playwright E2E tests (desktop & mobile) + axe-core + screenshots
 ```
 
-Other checks & tests:
-```bash
-npm run test:unit # Verify zero hardcoded rupee estimates or inline [VERIFY] in UI
-npm run build     # TypeScript check + Vite production build
-npm run lint      # ESLint
-npm run test:e2e  # Playwright E2E, axe-core, WCAG/APCA contrast & screenshot suite
-```
-
 ---
 
-## Route Map
+## 8. Disclaimer & Compliance Scope
 
-| Route | Screen | Description |
-|---|---|---|
-| `/` | Home | Neubrutalist entry hub with live portfolio gross fee estimate, 5-step guided journey map, 4 core trust questions, and 3-stock preview. |
-| `/holdings` | Holdings | Summary strip (portfolio value, lendable value, gross potential, avg idle days), inverse-ground idle-shares banner, filter chips (`All` / `Eligible` / `Not eligible`), sort, mini sparklines, idle-days bars, consistent simulated `available / pledged / reserved / lent` accounting, and square `Earn on idle shares` / `Not eligible` controls. |
-| `/stock/:symbol` | Stock Detail | e.g. `/stock/reliance`. Shows 12-week neutral SVG price chart, holding breakdown (`total`, `available`, `pledged`, `reserved/lent`), and an inverse-ground SLBM prompt when eligible. Friendly not-found state for unknown symbols. |
-| `/slbm` | SLBM Landing | Trust-first landing page: live cycling ticket preview + step chart, 6 settlement infrastructure cards, 4-question jump strip, personalised per-share gross estimator, eligible shares list, 3-node settlement diagram (`You → Clearing corp → Borrower`), Safety + Earn vs Give-up + Early recall cards, 3 fixed monthly series cards (`SLBS-JAN27/FEB27/MAR27`), 6 multi-open FAQs, and closing banner. Consistent `F6` empty state across all sections. |
-| `/slbm/lend/:symbol` | Order Ticket | Bottom sheet on mobile / centred panel on desktop. 3 decisions: Quantity (stepper + strict inline validation), fixed monthly Series (`Jan/Feb/Mar 2027` with reverse-leg dates), Fee in `₹/share` (`Market` + `Set my own` with strict inline validation). Includes fee-vs-market band gauge, reverse-leg bar, non-sellable notice, and gross vs. charges Mono summary. |
-| `/slbm/review` | Review & Consent | Receipt-style ledger slip with dotted leaders, gross fee vs. `Subject to confirmation` / `At actuals + GST` charges, required consent checkbox gating `Place lending order`, and idempotency key. |
-| `/slbm/order/:id` | Order Status | Vertical square-node timeline (`Submitted → Matching → Matched & Settling → Active Lending` + `Recalled` / `Closed`), skeleton loader, live `Searching for borrower` indicator, inline `Modify fee` (`₹/share`), `Cancel`, and `F1`–`F3`, `F5`, `F7` recovery actions. |
-| `/slbm/my-lending` | My Lending | Square segmented tabs (`Active` / `Pending` / `Closed`), series progress bars, gross earned-to-date, cumulative area charts, `Request recall` (`F5`) with reason selector & simulated settlement, and `Lend again` CTA on `Closed` orders. |
-
----
-
-## How to Use Demo Controls (F1–F7 & Event Log)
-
-Click **`Demo controls`** in the bottom-right corner on any screen (opens as a `320px` docked right-hand drawer on `>=1024px` that resizes page content, or a bottom sheet on `<1024px`):
-
-1. **Scenarios tab** (sets the outcome for the next order you place):
-   - **Happy path:** `Submitted` → `Pending` (~1.5s) → `Matched` (~4s) → `Active`.
-   - **Force rejected (F1):** Simulates requesting `100` `RELIANCE` shares when `12` are pledged (`88` available). Shows error banner `"12 of your 100 shares are pledged"` with a one-tap **`Adjust to 88 shares`** button that reopens `/slbm/lend/RELIANCE?qty=88`.
-   - **Force unmatched (F2):** Order expires unmatched with neutral warn banner `"No borrower yet. This is normal."` plus **`Lower fee`** (with updated ₹ estimate), **`Set alert`**, and **`Cancel`** actions.
-   - **Force partial match (F3):** Shows `"60 of 100 matched, 40 pending"` (60% matched) with a square two-segment quantity strip and **`Keep pending`**, **`Cancel remainder`**, and **`Lower fee for remainder`** actions.
-   - **Force timeout (F7):** Shows `"We're checking if your order went through"` with no duplicate submit and auto-resolves to the real status.
-   - **F6 (No eligible shares):** Checkbox toggles the empty state on `/slbm`.
-   - **F4 (Shares unavailable):** Checkbox simulates `0` free `RELIANCE` shares in `/slbm/lend/RELIANCE`, disabling the CTA and offering `Refresh free quantity`.
-   - **Reset all data:** Restores initial holdings, seed orders, and clears the event log.
-2. **Event log tab:** Live stream of PRD §4.4 analytics events (`slbm_entry_viewed`, `slbm_entry_clicked`, `slbm_landing_viewed`, `slbm_safety_expanded`, `slbm_estimator_used`, `slbm_lend_tapped`, `slbm_ticket_opened`, `slbm_ticket_field_changed`, `slbm_consent_checked`, `slbm_order_placed`, `slbm_order_rejected`, `slbm_order_matched`, `slbm_order_expired`, `slbm_recall_requested`).
-
----
-
-## Illustrative `[VERIFY]` Items
-
-Every item below is an unconfirmed assumption from the PRD/Design/Tech Stack and is marked with an **Illustrative** badge/tooltip in the UI:
-
-1. **SLBS lot size & contract series (`[VERIFY]`):** All eligible stocks use NSE SLBS permitted lot size `1` (illustrative); monthly series (`SLBS-JAN27`, `SLBS-FEB27`, `SLBS-MAR27`) map to fixed first-Tuesday reverse-leg expiry dates (`05 Jan`, `02 Feb`, `02 Mar 2027`, subject to the applicable settlement calendar). Other NSE SLBS variants (`R3` 3-day series and full 12-month series `01`–`12`) are outside the simulated v1 scope.
-2. **Per-share fee bands & quoting (`[VERIFY]`):** Lending fees are shown in `₹ per share` for the selected series rather than annualised `% p.a.`; `estimateEarnings()` labels all figures as gross estimates before charges and `"Estimate, not guaranteed"`.
-3. **Platform pricing & charges (`[VERIFY pricing]`):** Nubra brokerage/platform fee is marked `"Subject to confirmation"` and exchange/NSCCL/DP/GST charges as `"At actuals + GST"`.
-4. **Safety & settlement copy (`[VERIFY wording with compliance]`):** Clearing-corporation guarantee, borrower collateral, and 6 settlement infrastructure cards are marked illustrative.
-5. **Corporate actions & voting rights (`[VERIFY]`):** Dividend pass-through and AGM/EGM voting-right pause wording is flagged for compliance verification.
-6. **Recall rules & timelines (`[VERIFY]`):** Early recall return timing and accrued/forfeited fee treatment are governed by exchange & clearing rules (no guaranteed `T+2` promise).
-7. **Tax treatment (`[VERIFY with tax advisor]`):** Static FAQ note only; no tax calculation or reporting in v1.
-8. **Eligibility reasons (`[VERIFY]`):** `TCS` ineligibility reason (`"Not in the exchange SLBM eligible list for the current series."`) is illustrative.
-9. **SLBS trading hours & corporate actions (verified against NSE / NCL docs, operational confirmation required):** NSE SLBS trades 9:00 AM–5:00 PM IST; standard monthly series (`01`–`12`) settle reverse-leg on the first Tuesday of the expiry month (subject to settlement calendar); cash dividends pass through via NCL while bonus/merger corporate actions trigger mandatory foreclosure with pro-rata fee refund. All mock figures remain illustrative.
+This is an **interactive product prototype using mock portfolio data and simulated exchange/depository state transitions**. It does not connect to NSE SLBS, NSE Clearing (NCL), CDSL, NSDL, or any live broker OMS. All rupee estimates, fee bands, and settlement dates are illustrative; exact Nubra brokerage, statutory charges, GST, recall cut-off windows, and legal risk disclosures require compliance and operations confirmation prior to production launch.
