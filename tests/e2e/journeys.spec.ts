@@ -46,27 +46,43 @@ for (const vp of VIEWPORTS) {
       await expect(page).toHaveURL(/\/slbm\/review/);
 
       // Consent gates Place button
-      const placeBtn = page.getByRole("button", { name: /Place lending order/i });
+      const placeBtn = page.getByTestId("place-order-btn");
       await expect(placeBtn).toBeDisabled();
+      await expect(placeBtn).toContainText(/Please acknowledge the lending risks/i);
 
       await page.getByRole("checkbox").click({ force: true });
       await expect(placeBtn).toBeEnabled();
+      await expect(placeBtn).toContainText(/Place lending order/i);
       await placeBtn.click();
 
       // Order Status: Submitted -> Pending -> Matched -> Active
       await expect(page).toHaveURL(/\/slbm\/order\/SLBM-/);
-      await expect(page.getByText(/Order is live in the SLBM book/i)).toBeVisible({
+      await expect(page.getByText(/Order is live in the SLBS book/i)).toBeVisible({
         timeout: 4000,
       });
       await expect(page.getByText(/actively earning/i)).toBeVisible({
         timeout: 8000,
       });
 
+      // Verify share accounting: RELIANCE 88 shares are now lent (0 available)
+      const menuBtn = page.getByRole("button", { name: /Menu/i });
+      if (await menuBtn.isVisible()) await menuBtn.click();
+      await page.getByRole("link", { name: "Holdings", exact: true }).first().click();
+      await expect(page.getByText("Available: 0").first()).toBeVisible();
+      await expect(page.getByText("Pledged: 12").first()).toBeVisible();
+      await expect(page.getByText("Lent: 88").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: /All available shares lent\/reserved/i })).toBeVisible();
+
       // Go to My Lending and verify it appears
-      await page.getByRole("link", { name: /Go to My Lending/i }).click();
+      if (await menuBtn.isVisible()) await menuBtn.click();
+      await page.getByRole("link", { name: "My Lending", exact: true }).first().click();
       await expect(page).toHaveURL(/\/slbm\/my-lending/);
       await expect(page.getByRole("heading", { name: "My Lending" })).toBeVisible();
       await expect(page.getByText("RELIANCE", { exact: true }).first()).toBeVisible();
+
+      // Closed tab has Lend again CTA
+      await page.getByRole("tab", { name: /Closed/i }).click();
+      await expect(page.getByRole("link", { name: "Lend again" }).first()).toBeVisible();
 
       expect(consoleIssues).toEqual([]);
     });
@@ -107,7 +123,7 @@ for (const vp of VIEWPORTS) {
       await page.getByRole("checkbox").click({ force: true });
       await page.getByRole("button", { name: /Place lending order/i }).click();
 
-      await expect(page.getByText(/Order is live in the SLBM book/i)).toBeVisible({
+      await expect(page.getByText(/Order is live in the SLBS book/i)).toBeVisible({
         timeout: 4000,
       });
 
@@ -157,7 +173,7 @@ for (const vp of VIEWPORTS) {
         timeout: 8000,
       });
       await page.getByRole("button", { name: "Keep pending" }).click();
-      await expect(page.getByText(/MATCHED/)).toBeVisible();
+      await expect(page.getByText(/Keeping 36 remaining shares open/i)).toBeVisible();
 
       // 2) Cancel remainder (navigate via header SPA link)
       const menuBtn = page.getByRole("button", { name: /Menu/i });
@@ -177,7 +193,7 @@ for (const vp of VIEWPORTS) {
       await page.getByRole("button", { name: "Cancel remainder" }).click();
       await expect(page.getByText(/actively earning/i)).toBeVisible();
 
-      // 3) Lower fee for remainder
+      // 3) Lower fee for remainder -> triggers re-match -> Active
       if (await menuBtn.isVisible()) {
         await menuBtn.click();
       }
@@ -192,7 +208,8 @@ for (const vp of VIEWPORTS) {
         timeout: 8000,
       });
       await page.getByRole("button", { name: "Lower fee for remainder" }).click();
-      await expect(page.getByText(/Fee lowered to/i)).toBeVisible();
+      await expect(page.getByText(/Fee updated to/i)).toBeVisible();
+      await expect(page.getByText(/actively earning/i)).toBeVisible({ timeout: 6000 });
     });
 
     test("F4 unavailable (CTA disabled + refresh), F5 recall modal, F6 empty state, F7 timeout", async ({
@@ -210,11 +227,13 @@ for (const vp of VIEWPORTS) {
       await page.getByRole("button", { name: /Refresh free quantity/i }).click();
       await expect(page.getByRole("button", { name: /Review lending order/i })).toBeEnabled();
 
-      // F6
+      // F6: consistent empty state across entire landing page
       await page.getByRole("button", { name: /Demo controls/i }).click();
       await page.getByLabel(/F6: No eligible shares/i).check();
       await page.getByRole("button", { name: "Close Demo controls" }).click();
       await expect(page.getByText(/No eligible shares in your holdings right now/i)).toBeVisible();
+      await expect(page.getByText(/Ticket preview unavailable/i)).toBeVisible();
+      await expect(page.getByRole("button", { name: "No eligible shares" })).toHaveCount(3);
       await page.getByRole("button", { name: /Restore sample holdings/i }).click();
 
       // F7 timeout auto-resolves without duplicate
@@ -232,7 +251,7 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByText(/We're checking if your order went through/i)).toBeVisible();
       await expect(page.getByText(/actively earning/i)).toBeVisible({ timeout: 8000 });
 
-      // F5 recall modal (focus trap + Esc + confirm)
+      // F5 recall modal (focus trap + Esc + confirm + Recalled banner + simulated settlement)
       await page.getByRole("link", { name: /Go to My Lending/i }).click();
       await page.getByRole("button", { name: "Request recall" }).first().click();
       const modal = page.getByRole("dialog");
@@ -243,27 +262,43 @@ for (const vp of VIEWPORTS) {
       await page.getByRole("button", { name: "Request recall" }).first().click();
       await page.getByRole("button", { name: "Confirm recall request" }).click();
       await expect(page.getByText(/Recall requested \(F5\)/i)).toBeVisible();
+      await expect(page.getByText(/Series progress: 12 \/ 88 days/i)).toBeVisible();
+      await page.getByRole("link", { name: "View status" }).first().click();
+      await expect(page.getByText(/Recall processing \(F5\)/i)).toBeVisible();
+      await page.getByRole("button", { name: /Simulate recall settlement/i }).click();
+      await expect(page.getByText(/Shares returned to your demat account/i)).toBeVisible();
     });
 
-    test("Double-click Place creates 1 order; ITC lot rounding & RELIANCE Max = 88; not-found states; Event log order", async ({
+    test("Validation (invalid qty/fee), series prefill, double-click Place, not-found states, Event log", async ({
       page,
     }) => {
-      // ITC lot rounding (150 -> 200 with message)
-      await page.goto("/slbm/lend/ITC");
-      const qtyInput = page.getByLabel("Quantity in shares");
-      await qtyInput.fill("150");
-      await qtyInput.blur();
-      await expect(qtyInput).toHaveValue("200");
-      await expect(page.getByText(/Adjusted from 150 to 200 shares/i)).toBeVisible();
+      // Series prefill from SLBM landing
+      await page.goto("/slbm");
+      await page.getByRole("link", { name: /Lend in Jan 2027 series/i }).click();
+      await expect(page).toHaveURL(/series=SLBS-JAN27/);
+      await expect(page.getByRole("button", { name: /Jan 2027 series/i })).toHaveAttribute("aria-pressed", "true");
 
-      // RELIANCE Max = 88
-      await page.goto("/slbm/lend/RELIANCE");
-      await page.getByRole("button", { name: "Increase quantity" }).click();
+      // Invalid quantity & invalid custom fee disable Review CTA with inline errors
+      const qtyInput = page.getByLabel("Quantity in shares");
+      const reviewBtn = page.getByRole("button", { name: /Review lending order/i });
+      await qtyInput.fill("0");
+      await expect(page.getByText(/Enter a whole number of at least 1 share/i)).toBeVisible();
+      await expect(reviewBtn).toBeDisabled();
+
       await page.getByRole("button", { name: "Max eligible" }).click();
-      await expect(page.getByLabel("Quantity in shares")).toHaveValue("88");
+      await expect(qtyInput).toHaveValue("88");
+      await expect(reviewBtn).toBeEnabled();
+
+      await page.getByRole("button", { name: /Set my own/i }).click();
+      const customFeeInput = page.getByLabel(/Lending fee \(₹ per share\)/i);
+      await customFeeInput.fill("0");
+      await expect(page.getByText(/Enter a valid lending fee between/i)).toBeVisible();
+      await expect(reviewBtn).toBeDisabled();
+
+      await page.getByRole("button", { name: /Market \(₹/i }).click();
+      await expect(reviewBtn).toBeEnabled();
 
       // Double-click Place -> exactly 1 order + no duplicate slbm_order_placed
-      const reviewBtn = page.getByRole("button", { name: /Review lending order/i });
       await reviewBtn.scrollIntoViewIfNeeded();
       await reviewBtn.click();
       await page.getByRole("checkbox").click({ force: true });
@@ -271,7 +306,7 @@ for (const vp of VIEWPORTS) {
       await placeBtn.dblclick();
 
       await expect(page).toHaveURL(/\/slbm\/order\/SLBM-/);
-      await expect(page.getByText(/Order is live in the SLBM book/i)).toBeVisible({
+      await expect(page.getByText(/Order is live in the SLBS book/i)).toBeVisible({
         timeout: 4000,
       });
 
@@ -308,14 +343,14 @@ for (const vp of VIEWPORTS) {
         await expect(page.locator("#root")).not.toBeEmpty();
       }
 
-      // Refresh on /slbm/lend/RELIANCE and /slbm/review with active draft
-      await page.goto("/slbm/lend/RELIANCE");
+      // Refresh on /slbm/lend/INFY and /slbm/review with active draft (RELIANCE already has 88 reserved)
+      await page.goto("/slbm/lend/INFY");
       await page.reload();
-      await expect(page.getByRole("button", { name: /Review lending order/i })).toBeVisible();
+      await expect(page.getByRole("button", { name: /Review lending order/i })).toBeEnabled();
       await page.getByRole("button", { name: /Review lending order/i }).click();
       await expect(page).toHaveURL(/\/slbm\/review$/);
       await page.reload();
-      await expect(page.getByRole("button", { name: /Place lending order/i })).toBeVisible();
+      await expect(page.getByTestId("place-order-btn")).toBeVisible();
 
       // Unknown path shows friendly not-found page
       await page.goto("/this-route-does-not-exist");

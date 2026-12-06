@@ -13,7 +13,7 @@ interface InverseCalculatorBandProps {
 
 export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) {
   const eligible = useMemo(
-    () => holdings.filter((h) => h.eligible && h.totalQty - h.pledgedQty > 0),
+    () => holdings.filter((h) => h.eligible && h.availableQty > 0),
     [holdings]
   );
 
@@ -21,9 +21,7 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
   const selectedHolding =
     eligible.find((h) => h.symbol === symbol) ?? eligible[0];
 
-  const freeQty = selectedHolding
-    ? Math.max(0, selectedHolding.totalQty - selectedHolding.pledgedQty)
-    : 0;
+  const freeQty = selectedHolding ? selectedHolding.availableQty : 0;
   const lotSize = selectedHolding?.lotSize ?? 1;
   const maxLots = Math.max(1, Math.floor(freeQty / lotSize));
 
@@ -39,15 +37,14 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
 
   const est = useMemo(() => {
     if (!selectedHolding) {
-      return estimateEarnings(0, 0, [0, 0], tenure.days);
+      return estimateEarnings(0, [0, 0], tenure.feeScale);
     }
     return estimateEarnings(
       qty,
-      selectedHolding.price,
-      selectedHolding.feeBandPct,
-      tenure.days
+      selectedHolding.feePerShareBand,
+      tenure.feeScale
     );
-  }, [selectedHolding, qty, tenure.days]);
+  }, [selectedHolding, qty, tenure.feeScale]);
 
   if (!selectedHolding) return null;
 
@@ -211,8 +208,9 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
                   est. {formatINR(est.low)} to {formatINR(est.high)}
                 </div>
                 <div className="text-small font-mono text-text-inverse/70 mt-1">
-                  {selectedHolding.feeBandPct[0]}%–{selectedHolding.feeBandPct[1]}%
-                  p.a. illustrative band
+                  ₹{selectedHolding.feePerShareBand[0]}–₹
+                  {selectedHolding.feePerShareBand[1]}/share base band (before
+                  charges)
                 </div>
               </div>
             </div>

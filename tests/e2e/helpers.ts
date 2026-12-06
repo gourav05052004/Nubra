@@ -67,7 +67,7 @@ export async function assertGlobalInvariants(page: Page, routeLabel: string) {
       loadedFamilies: [...new Set(loadedFamilies)],
     };
   });
-  expect(fontCheck.bodyFont).toContain("IBM Plex Mono");
+  expect(fontCheck.bodyFont).toContain("IBM Plex Sans");
   expect(fontCheck.headingFont).toContain("IBM Plex Sans");
   expect(fontCheck.loadedFamilies).toContain("IBM Plex Mono");
   expect(fontCheck.loadedFamilies).toContain("IBM Plex Sans");

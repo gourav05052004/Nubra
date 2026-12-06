@@ -6,7 +6,7 @@ import { AppFooter } from "@/components/AppFooter";
 import { IllustrativeTag } from "@/components/IllustrativeTag";
 import { useSlbmStore } from "@/state/store";
 import { estimateEarnings } from "@/lib/estimate";
-import { addDays, formatINR, formatShortDate } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 import { track } from "@/lib/track";
 
 interface ReceiptRowProps {
@@ -17,15 +17,15 @@ interface ReceiptRowProps {
 
 function ReceiptRow({ label, value, bold = false }: ReceiptRowProps) {
   return (
-    <div className="flex items-baseline justify-between gap-2 font-mono text-small">
-      <span className="text-text-2">{label}</span>
+    <div className="flex items-baseline justify-between gap-2 text-small">
+      <span className="font-display text-text-2">{label}</span>
       <span
         className="flex-1 border-b border-dotted border-text-3/50 min-w-[8px]"
         aria-hidden="true"
       />
       <span
-        className={`text-right ${
-          bold ? "font-medium text-base text-text" : "font-medium text-text"
+        className={`font-mono text-right ${
+          bold ? "font-semibold text-base text-text" : "font-medium text-text"
         }`}
       >
         {value}
@@ -41,28 +41,25 @@ export function ReviewPage() {
   const [placing, setPlacing] = useState(false);
 
   useEffect(() => {
-    if (!draft && !placing) {
+    if ((!draft || draft.qty <= 0 || draft.feePerShare <= 0) && !placing) {
       addToast("Session reset. Start again.", "info");
       navigate("/slbm", { replace: true });
     }
   }, [draft, placing, addToast, navigate]);
 
-  if (!draft) {
+  if (!draft || draft.qty <= 0 || draft.feePerShare <= 0) {
     return null;
   }
 
   const feeBand: [number, number] =
     draft.feeMode === "custom"
-      ? [Math.max(0.1, draft.feePct - 0.1), draft.feePct + 0.1]
-      : draft.feeBandPct;
+      ? [
+          Math.max(0.5, Number((draft.feePerShare * 0.9).toFixed(1))),
+          Number((draft.feePerShare * 1.1).toFixed(1)),
+        ]
+      : draft.feePerShareBand;
 
-  const est = estimateEarnings(
-    draft.qty,
-    draft.price,
-    feeBand,
-    draft.tenureDays
-  );
-  const lockEndDate = formatShortDate(addDays(new Date(), draft.tenureDays));
+  const est = estimateEarnings(draft.qty, feeBand, 1);
 
   const handleToggleConsent = (checked: boolean) => {
     setConsented(checked);
@@ -103,7 +100,7 @@ export function ReviewPage() {
           </div>
           <h1 className="text-h1 mb-2">Review &amp; confirm</h1>
           <p className="text-base text-text-2 max-w-2xl">
-            Check the receipt ledger and trade-offs before placing your SLBM
+            Check the receipt ledger and trade-offs before placing your SLBS
             lending order.
           </p>
         </div>
@@ -114,7 +111,7 @@ export function ReviewPage() {
             <div className="flex items-center justify-between border-b-2 border-text pb-3">
               <div>
                 <div className="text-small uppercase tracking-wider text-text-3">
-                  SLBM Order Ledger Slip
+                  SLBS Order Ledger Slip
                 </div>
                 <div className="font-display font-semibold text-lg text-text">
                   {draft.symbol} · {draft.name}
@@ -130,30 +127,45 @@ export function ReviewPage() {
                 value={`${draft.qty} shares`}
               />
               <ReceiptRow
-                label="Current value"
+                label="Current holding value"
                 value={formatINR(draft.qty * draft.price)}
               />
               <ReceiptRow
-                label="Lending tenure"
-                value={`${draft.tenureMonths} month(s) (${draft.tenureDays}d)`}
+                label="Contract series"
+                value={draft.seriesCode}
               />
-              <ReceiptRow label="Scheduled return" value={lockEndDate} />
               <ReceiptRow
-                label="Fee preference"
+                label="Reverse-leg date"
+                value={draft.reverseLegDate}
+              />
+              <ReceiptRow
+                label="Lending fee"
                 value={`${
                   draft.feeMode === "market" ? "Market-based" : "Custom"
-                } (${draft.feePct.toFixed(1)}% p.a.)`}
+                } (₹${draft.feePerShare.toFixed(1)}/share)`}
               />
             </div>
 
-            <div className="pt-4 border-t-2 border-text space-y-2">
+            <div className="pt-4 border-t-2 border-text space-y-2.5">
               <ReceiptRow
-                label="Estimated earnings"
+                label="Est. gross lending fee"
                 value={est.formattedRange}
                 bold
               />
-              <div className="flex flex-wrap justify-between gap-2 text-[13px] font-mono text-text-3">
-                <span>Estimate, not guaranteed</span>
+              <ReceiptRow
+                label="Platform charges"
+                value="Not calculated in this prototype"
+              />
+              <ReceiptRow
+                label="Exchange / clearing charges"
+                value="Not calculated in this prototype"
+              />
+              <ReceiptRow
+                label="Est. net payout"
+                value="Gross less applicable charges"
+              />
+              <div className="flex flex-wrap justify-between gap-2 text-[13px] font-mono text-text-3 pt-1">
+                <span>Illustrative estimate, not guaranteed</span>
                 <span>{est.timestamp}</span>
               </div>
             </div>
@@ -162,20 +174,27 @@ export function ReviewPage() {
           {/* Right: Charges + Framed Consent + Place CTA */}
           <div className="lg:col-span-5 space-y-6">
             {/* Charges */}
-            <div className="bg-surface brutal-card p-6 space-y-3">
+            <div className="bg-surface ledger-card-strong p-6 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-small uppercase tracking-wider text-text-3">
-                  Charges &amp; fees
+                <span className="text-small uppercase tracking-wider text-text-3 font-mono">
+                  Charges &amp; deductions
                 </span>
                 <IllustrativeTag />
               </div>
               <div className="space-y-2">
-                <ReceiptRow label="Nubra platform fee" value="₹0 (illustrative)" />
                 <ReceiptRow
-                  label="Exchange / DP charges"
-                  value="At actuals"
+                  label="Platform charges"
+                  value="Not calculated in this prototype"
+                />
+                <ReceiptRow
+                  label="Exchange / clearing / DP"
+                  value="Not calculated in this prototype"
                 />
               </div>
+              <p className="text-[13px] text-text-2 pt-1 leading-relaxed">
+                Exact fee schedule, GST, and statutory deductions are subject to
+                exchange &amp; compliance confirmation before launch.
+              </p>
             </div>
 
             {/* Required plain-language consent checkbox (clearly framed) */}
@@ -195,25 +214,33 @@ export function ReviewPage() {
                     <Check className="w-4 h-4 text-text" aria-hidden="true" />
                   )}
                 </span>
-                <span className="text-small text-text leading-relaxed">
+                <span className="font-display text-small text-text leading-relaxed">
                   I understand that once matched, I{" "}
-                  <strong>cannot sell or pledge</strong> these {draft.qty}{" "}
-                  shares until {lockEndDate} (or until an early recall settles),
-                  my <strong>voting rights pause</strong> while on loan, and
-                  earnings are <strong>not guaranteed</strong> until a borrower
-                  matches.
+                  <strong>cannot sell or pledge</strong> these{" "}
+                  <span className="font-mono font-semibold">{draft.qty}</span>{" "}
+                  shares until reverse-leg settlement on{" "}
+                  <span className="font-mono">{draft.reverseLegDate}</span> (or
+                  until an early recall settles), my{" "}
+                  <strong>voting rights pause</strong> while on loan, and
+                  gross earnings are <strong>not guaranteed</strong> until a
+                  borrower matches.
                 </span>
               </label>
             </div>
 
             <button
               type="button"
+              data-testid="place-order-btn"
               disabled={!consented || placing}
               aria-disabled={!consented || placing}
               onClick={handlePlace}
               className="btn-primary w-full"
             >
-              {placing ? "Placing order…" : "Place lending order"}
+              {placing
+                ? "Placing order…"
+                : consented
+                ? "Place lending order"
+                : "Please acknowledge the lending risks to continue"}
             </button>
           </div>
         </div>

@@ -55,9 +55,9 @@ body {
   padding: 0;
   background: var(--ground);
   color: var(--text);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: var(--fs-body);
-  line-height: 1.55;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
   caret-color: var(--text);
   overflow-x: hidden;
@@ -181,7 +181,16 @@ a {
 
 .brutal-card-sm {
   border: 2px solid var(--text);
-  box-shadow: 3px 3px 0 0 var(--text);
+  box-shadow: 2px 2px 0 0 var(--text);
+}
+
+/* Lighter ledger border for secondary/nested cards to reduce visual noise */
+.ledger-card {
+  border: 1.5px solid var(--hairline);
+}
+
+.ledger-card-strong {
+  border: 2px solid var(--text);
 }
 
 .brutal-card-inverse {
@@ -204,7 +213,7 @@ a {
   padding: 12px 22px;
   background: var(--action);
   color: var(--action-label);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
@@ -244,7 +253,7 @@ a {
   padding: 12px 22px;
   background: var(--ground);
   color: var(--text);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
@@ -279,7 +288,7 @@ a {
   padding: 12px 22px;
   background: var(--ground-alt);
   color: var(--ground-inverse);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
@@ -308,7 +317,7 @@ a {
   padding: 12px 22px;
   background: transparent;
   color: var(--text-inverse);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
@@ -329,8 +338,8 @@ a {
 /* Ledger-grid texture (Ink Black lines) for Powder Blue hero & process bands */
 .ledger-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(4, 8, 15, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(4, 8, 15, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(4, 8, 15, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(4, 8, 15, 0.045) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 

@@ -13,13 +13,14 @@ import { formatINR } from "@/lib/format";
 export function OrderStatusPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { orders, dispatchOrderAction, scheduleLifecycle, addToast } = useSlbmStore();
+  const { orders, dispatchOrderAction, scheduleLifecycle, addToast } =
+    useSlbmStore();
 
   const order = orders.find((o) => o.id === id);
 
   const [editingFee, setEditingFee] = useState(false);
   const [newFeeInput, setNewFeeInput] = useState(
-    order ? order.feePct.toFixed(1) : "1.5"
+    order ? order.feePerShare.toFixed(1) : "10.0"
   );
   const [windowSeconds, setWindowSeconds] = useState(240);
 
@@ -42,53 +43,62 @@ export function OrderStatusPage() {
     return null;
   }
 
-  const lowerSuggestedFee = Math.max(0.8, Number((order.feePct - 0.4).toFixed(1)));
+  const lowerSuggestedFee = Math.max(
+    0.5,
+    Number((order.feePerShare * 0.8).toFixed(1))
+  );
+  const remainingQty = Math.max(1, order.qty - order.matchedQty);
   const lowerFeeEst = estimateEarnings(
-    order.status === "PartiallyMatched"
-      ? order.qty - order.matchedQty
-      : order.qty,
-    order.price,
-    [lowerSuggestedFee - 0.1, lowerSuggestedFee + 0.1],
-    order.tenureDays
+    order.status === "PartiallyMatched" ? remainingQty : order.qty,
+    [
+      Math.max(0.5, Number((lowerSuggestedFee * 0.9).toFixed(1))),
+      Number((lowerSuggestedFee * 1.1).toFixed(1)),
+    ],
+    1
   );
 
-  const orderEst = estimateEarnings(
-    order.qty,
-    order.price,
-    order.feeBandPct,
-    order.tenureDays
-  );
+  const orderEst = estimateEarnings(order.qty, order.feePerShareBand, 1);
 
   const parsedCustomFee = parseFloat(newFeeInput);
-  const validCustomFee =
-    !Number.isNaN(parsedCustomFee) && parsedCustomFee > 0 ? parsedCustomFee : order.feePct;
+  const isCustomFeeValid =
+    newFeeInput.trim() !== "" &&
+    !Number.isNaN(parsedCustomFee) &&
+    parsedCustomFee >= 0.5 &&
+    parsedCustomFee <= 500;
   const modifiedFeeEst = estimateEarnings(
-    order.status === "PartiallyMatched"
-      ? Math.max(1, order.qty - order.matchedQty)
-      : order.qty,
-    order.price,
-    [Math.max(0.1, validCustomFee - 0.1), validCustomFee + 0.1],
-    order.tenureDays
+    order.status === "PartiallyMatched" ? remainingQty : order.qty,
+    isCustomFeeValid
+      ? [
+          Math.max(0.5, Number((parsedCustomFee * 0.9).toFixed(1))),
+          Number((parsedCustomFee * 1.1).toFixed(1)),
+        ]
+      : [0, 0],
+    1
   );
 
   const handleSaveModifiedFee = () => {
-    const parsed = parseFloat(newFeeInput);
-    if (!Number.isNaN(parsed) && parsed > 0) {
-      dispatchOrderAction(order.id, { type: "MODIFY_FEE", feePct: parsed });
-      setEditingFee(false);
-      if (order.status === "Expired") {
-        scheduleLifecycle(order.id, true);
-      }
+    if (!isCustomFeeValid) return;
+    dispatchOrderAction(order.id, {
+      type: "MODIFY_FEE",
+      feePerShare: parsedCustomFee,
+    });
+    setEditingFee(false);
+    if (order.status === "Expired") {
+      scheduleLifecycle(order.id, true, "initial");
+    } else if (order.status === "PartiallyMatched") {
+      scheduleLifecycle(order.id, true, "remainder");
     }
   };
 
   const handleLowerFeeAndRetry = () => {
     dispatchOrderAction(order.id, {
       type: "MODIFY_FEE",
-      feePct: lowerSuggestedFee,
+      feePerShare: lowerSuggestedFee,
     });
     if (order.status === "Expired") {
-      scheduleLifecycle(order.id, true);
+      scheduleLifecycle(order.id, true, "initial");
+    } else if (order.status === "PartiallyMatched") {
+      scheduleLifecycle(order.id, true, "remainder");
     }
   };
 
@@ -107,7 +117,7 @@ export function OrderStatusPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="text-small text-text-3 font-mono">
-              Order {order.id}
+              Order {order.id} · {order.seriesCode}
             </div>
             <h1 className="text-h1">
               {order.symbol} · {order.qty} shares
@@ -120,7 +130,7 @@ export function OrderStatusPage() {
               </span>
             )}
             <div className="text-small font-mono text-text bg-surface px-3 py-1.5 border-2 border-text shadow-[2px_2px_0_0_#04080F]">
-              Fee: {order.feePct.toFixed(1)}% p.a. · {order.tenureMonths}m
+              Fee: ₹{order.feePerShare.toFixed(1)}/share · {order.seriesCode}
             </div>
           </div>
         </div>
@@ -138,23 +148,23 @@ export function OrderStatusPage() {
         {order.status === "Submitted" && (
           <StatusBanner
             tone="info"
-            statusLabel="Submitted"
-            title="Sending order to exchange SLBM"
-            description="Checking free demat quantity and registering your lending offer…"
+            statusLabel="Submitted · Simulated"
+            title="Sending order to exchange SLBS"
+            description="Checking available demat quantity and reserving shares for your lending offer (simulated exchange submission)."
           />
         )}
 
         {order.status === "Pending" && (
           <StatusBanner
-            tone="info"
+            tone="warn"
             statusLabel="Pending · Awaiting borrower"
-            title="Order is live in the SLBM book"
-            description="Waiting for a borrower to match. You can modify your fee or cancel anytime before matching."
+            title="Order is live in the SLBS book"
+            description="Your shares are reserved while waiting for a borrower to match. You can modify your per-share fee or cancel anytime before matching."
             primaryAction={
               <button
                 type="button"
                 onClick={() => {
-                  setNewFeeInput(order.feePct.toFixed(1));
+                  setNewFeeInput(order.feePerShare.toFixed(1));
                   setEditingFee((v) => !v);
                 }}
                 className="btn-secondary"
@@ -184,14 +194,14 @@ export function OrderStatusPage() {
             title={
               order.rejectionReason || "Order could not be accepted by DP"
             }
-            description="Your order was not placed and no shares are locked. Adjust to your available free shares to re-open the ticket prefilled."
+            description="Your order was not placed and no shares are locked. Adjust to your available unpledged shares to re-open the ticket prefilled."
             primaryAction={
               order.suggestedQty && order.suggestedQty > 0 ? (
                 <button
                   type="button"
                   onClick={() =>
                     navigate(
-                      `/slbm/lend/${order.symbol}?qty=${order.suggestedQty}`
+                      `/slbm/lend/${order.symbol}?qty=${order.suggestedQty}&series=${order.seriesCode}`
                     )
                   }
                   className="btn-primary"
@@ -214,16 +224,16 @@ export function OrderStatusPage() {
             tone="warn"
             statusLabel="Unmatched (F2)"
             title="No borrower yet. This is normal."
-            description={`Borrower demand varies by stock and fee. Lowering your fee to ${lowerSuggestedFee.toFixed(
+            description={`Borrower demand varies by stock and fee. Your reserved shares have been released. Lowering your fee to ₹${lowerSuggestedFee.toFixed(
               1
-            )}% (est. ${lowerFeeEst.formattedRange}) can improve match odds.`}
+            )}/share (est. ${lowerFeeEst.formattedRange} gross) can improve match odds.`}
             primaryAction={
               <button
                 type="button"
                 onClick={handleLowerFeeAndRetry}
                 className="btn-primary"
               >
-                Lower fee to {lowerSuggestedFee.toFixed(1)}% (est.{" "}
+                Lower fee to ₹{lowerSuggestedFee.toFixed(1)}/sh (est.{" "}
                 {lowerFeeEst.formattedRange})
               </button>
             }
@@ -262,12 +272,15 @@ export function OrderStatusPage() {
               title={`${order.matchedQty} of ${order.qty} matched, ${
                 order.qty - order.matchedQty
               } pending`}
-              description="The matched shares are already earning a fee. Choose what to do with the remaining shares."
+              description="The matched shares are already lent and earning. The remaining shares stay reserved unless you lower their fee or cancel the remainder."
               primaryAction={
                 <button
                   type="button"
                   onClick={() =>
-                    dispatchOrderAction(order.id, { type: "MATCH" })
+                    addToast(
+                      `Keeping ${order.qty - order.matchedQty} remaining shares open in the SLBS book.`,
+                      "info"
+                    )
                   }
                   className="btn-primary"
                 >
@@ -322,17 +335,84 @@ export function OrderStatusPage() {
         {(order.status === "Matched" || order.status === "Active") && (
           <StatusBanner
             tone="ok"
-            statusLabel={order.status}
-            title={`Your ${order.qty} ${order.symbol} shares are ${
-              order.status === "Active" ? "actively earning" : "matched"
+            statusLabel={
+              order.status === "Active" ? "Active lending" : "Matched · Settling"
+            }
+            title={`Your ${order.matchedQty || order.qty} ${
+              order.symbol
+            } shares are ${
+              order.status === "Active"
+                ? "actively earning"
+                : "matched for first-leg settlement"
             }`}
-            description={`Scheduled return date: ${order.returnDate}. Earned to date: ${formatINR(
-              order.earnedToDate
-            )} (illustrative).`}
+            description={
+              order.status === "Active"
+                ? `Reverse-leg return date: ${
+                    order.returnDate
+                  }. Gross earned to date: ${formatINR(
+                    order.earnedToDate
+                  )} (illustrative, before charges).`
+                : `Borrower matched in SLBS. Next expected step: first-leg demat settlement moves this order to Active Lending (reverse-leg return: ${order.returnDate}).`
+            }
             primaryAction={
               <Link to="/slbm/my-lending" className="btn-primary">
                 <span>Go to My Lending</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            }
+          />
+        )}
+
+        {/* F5: Recalled */}
+        {order.status === "Recalled" && (
+          <StatusBanner
+            tone="warn"
+            statusLabel="Recall processing (F5)"
+            title="Early recall submitted to clearing corporation"
+            description="Your shares remain blocked while the recall settles per exchange rules (timeline subject to clearing confirmation, not guaranteed). Simulating settlement…"
+            primaryAction={
+              <button
+                type="button"
+                onClick={() =>
+                  dispatchOrderAction(order.id, {
+                    type: "CLOSE",
+                    note: "Early recall settled (simulated); shares returned to demat.",
+                  })
+                }
+                className="btn-primary"
+              >
+                Simulate recall settlement
+              </button>
+            }
+            secondaryAction={
+              <Link to="/slbm/my-lending" className="btn-secondary">
+                Back to My Lending
+              </Link>
+            }
+          />
+        )}
+
+        {/* Closed / Settled */}
+        {order.status === "Closed" && (
+          <StatusBanner
+            tone="ok"
+            statusLabel="Closed & settled"
+            title="Shares returned to your demat account"
+            description={`All ${order.matchedQty || order.qty} shares are back in your available balance. Gross settled fee: ${formatINR(
+              order.earnedToDate
+            )} (before applicable charges).`}
+            primaryAction={
+              <Link
+                to={`/slbm/lend/${order.symbol}?qty=${order.matchedQty || order.qty}&series=${order.seriesCode}`}
+                className="btn-primary"
+              >
+                <span>Lend again</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            }
+            secondaryAction={
+              <Link to="/holdings" className="btn-secondary">
+                View holdings
               </Link>
             }
           />
@@ -343,7 +423,7 @@ export function OrderStatusPage() {
             tone="info"
             statusLabel="Cancelled"
             title="Order cancelled"
-            description="No shares are locked. You can place a new lending order anytime."
+            description="Reserved shares have been released back to your available balance. You can place a new lending order anytime."
             primaryAction={
               <Link to="/slbm" className="btn-primary">
                 Back to SLBM
@@ -360,25 +440,30 @@ export function OrderStatusPage() {
                 htmlFor="modify-fee-input"
                 className="block text-small font-medium"
               >
-                New annualised fee (% p.a.)
+                New lending fee (₹ per share)
               </label>
               <span className="text-small font-mono text-text-2">
-                Est. earnings: <strong>{modifiedFeeEst.formattedRange}</strong> (not guaranteed)
+                Est. gross fee:{" "}
+                <strong>
+                  {isCustomFeeValid ? modifiedFeeEst.formattedRange : "Invalid"}
+                </strong>{" "}
+                (not guaranteed)
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
               <input
                 id="modify-fee-input"
                 type="number"
-                step="0.1"
-                min="0.1"
-                max="25"
+                step="0.5"
+                min="0.5"
+                max="500"
                 value={newFeeInput}
                 onChange={(e) => setNewFeeInput(e.target.value)}
                 className="min-h-[44px] px-3 bg-ground border-2 border-text font-mono text-base w-36"
               />
               <button
                 type="button"
+                disabled={!isCustomFeeValid}
                 onClick={handleSaveModifiedFee}
                 className="btn-primary"
               >
@@ -392,23 +477,34 @@ export function OrderStatusPage() {
                 Cancel
               </button>
             </div>
+            {!isCustomFeeValid && (
+              <p
+                role="alert"
+                className="text-small text-status-error font-mono"
+              >
+                Enter a valid fee between ₹0.5 and {formatINR(500)} per share.
+              </p>
+            )}
           </div>
         )}
 
         {/* Skeleton loader for 1.5s Submitted / Checking states */}
         {(order.status === "Submitted" || order.status === "Checking") && (
           <div
-            className="bg-surface brutal-card p-6 space-y-3"
+            className="bg-surface ledger-card-strong p-5 space-y-2.5"
             aria-label="Loading order confirmation"
           >
-            <div className="flex items-center gap-3">
-              <span className="w-3 h-3 bg-accent border border-text animate-square-pulse inline-block" />
-              <span className="text-small font-mono text-text-2">
-                Syncing with exchange SLBM order book…
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span className="w-3 h-3 bg-accent border border-text animate-square-pulse inline-block" />
+                <span className="text-small font-medium text-text">
+                  Syncing with exchange SLBS order book…
+                </span>
+              </div>
+              <span className="text-[12px] font-mono px-2 py-0.5 bg-ground border border-hairline text-text-3">
+                Simulated exchange flow
               </span>
             </div>
-            <div className="h-4 w-2/3 bg-ground border border-text animate-square-pulse" />
-            <div className="h-4 w-1/2 bg-ground border border-text animate-square-pulse" />
           </div>
         )}
 
@@ -446,8 +542,10 @@ export function OrderStatusPage() {
                 <IllustrativeTag />
               </div>
               <div className="flex justify-between">
-                <span className="text-text-2">Stock</span>
-                <span className="font-medium">{order.symbol}</span>
+                <span className="text-text-2">Stock &amp; Series</span>
+                <span className="font-medium">
+                  {order.symbol} · {order.seriesCode}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-text-2">Quantity</span>
@@ -462,11 +560,11 @@ export function OrderStatusPage() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-text-2">Est. earnings</span>
+                <span className="text-text-2">Est. gross fee</span>
                 <span className="font-medium">{orderEst.formattedRange}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-2">Return date</span>
+                <span className="text-text-2">Reverse-leg date</span>
                 <span className="font-medium">{order.returnDate}</span>
               </div>
             </div>
@@ -477,14 +575,22 @@ export function OrderStatusPage() {
                 <div className="space-y-1">
                   <h2 className="text-h2">What happens next</h2>
                   <p className="text-base text-text-2">
-                    {order.status === "Pending"
-                      ? "Your offer stays in the SLBM order book until a borrower matches. If unmatched at the end of the session, your shares remain completely free in your demat account."
+                    {order.status === "Checking"
+                      ? "Hold on — we are checking whether your order reached the exchange using your idempotent order key. Do not place a second order."
+                      : order.status === "Pending"
+                      ? "Your offer stays in the SLBS order book until a borrower matches. If unmatched when the session closes, reserved shares return to your available balance."
                       : order.status === "Active" || order.status === "Matched"
-                      ? "Your shares are locked until maturity and accrue the lending fee daily. You can track earnings or request an early recall from My Lending."
+                      ? "Your shares are lent until reverse-leg maturity and accrue your per-share fee. Track earnings or request an early recall from My Lending."
                       : order.status === "PartiallyMatched"
-                      ? `Your ${order.matchedQty} matched shares are already locked and accruing. You can keep the remaining ${order.qty - order.matchedQty} shares pending, lower their fee, or cancel the remainder.`
+                      ? `Your ${order.matchedQty} matched shares are lent and accruing. You can keep the remaining ${order.qty - order.matchedQty} shares pending, lower their fee to retry matching, or cancel the remainder.`
+                      : order.status === "Recalled"
+                      ? "Your recall is being processed via the clearing corporation. Once settled, your shares return to your available balance in Holdings."
+                      : order.status === "Closed"
+                      ? "All shares are back in your available demat balance. You can re-lend them anytime."
                       : order.status === "Expired"
-                      ? "No shares were locked. Lower your fee to improve borrower match odds, set an alert, or return to Holdings."
+                      ? "Reserved shares were released. Lower your per-share fee to improve match odds, set an alert, or return to Holdings."
+                      : order.status === "Cancelled"
+                      ? "Your order was cancelled and reserved shares were released back to your available balance."
                       : order.status === "Rejected"
                       ? "Fix the share quantity using the button above to re-submit with your available unpledged shares."
                       : "Check My Lending for your full history of active, pending, and closed lends."}

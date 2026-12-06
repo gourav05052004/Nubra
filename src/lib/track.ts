@@ -11,8 +11,13 @@ export type SlbmEventName =
   | "slbm_order_placed"
   | "slbm_order_rejected"
   | "slbm_order_matched"
+  | "slbm_first_leg_settled"
   | "slbm_order_expired"
-  | "slbm_recall_requested";
+  | "slbm_recall_requested"
+  | "slbm_recall_settled"
+  | "slbm_complaint_flagged"
+  | "slbm_duplicate_blocked"
+  | "slbm_balance_inconsistency";
 
 export interface TrackedEvent {
   id: string;

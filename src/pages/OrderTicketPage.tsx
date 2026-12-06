@@ -4,8 +4,12 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, Lock, Minus, Plus, RefreshCw, X } from "lucide-react";
 import { useSlbmStore } from "@/state/store";
 import { TENURE_OPTIONS } from "@/mocks/holdings";
-import { estimateEarnings } from "@/lib/estimate";
-import { addDays, formatINR, formatShortDate } from "@/lib/format";
+import {
+  estimateEarnings,
+  getSeriesFeeBand,
+  getSeriesMarketFee,
+} from "@/lib/estimate";
+import { formatINR, formatShortDate } from "@/lib/format";
 import { track } from "@/lib/track";
 import { StatusBanner } from "@/components/StatusBanner";
 import { IllustrativeTag } from "@/components/IllustrativeTag";
@@ -32,37 +36,45 @@ export function OrderTicketPage() {
 
   const prefillParam = searchParams.get("qty");
   const prefillQty = prefillParam ? parseInt(prefillParam, 10) : undefined;
+  const seriesParam =
+    searchParams.get("series") ?? searchParams.get("tenure") ?? undefined;
 
   const [qtyInput, setQtyInput] = useState<string>("");
-  const [lotNotice, setLotNotice] = useState<string | null>(null);
-  const [customFeeInput, setCustomFeeInput] = useState<string>(
-    holding ? holding.marketFeePct.toFixed(1) : "1.8"
-  );
+  const [customFeeInput, setCustomFeeInput] = useState<string>("");
 
   useEffect(() => {
     if (!holding) return;
     const alreadyPlaced =
       draft !== null &&
       orders.some((o) => o.idempotencyKey === draft.idempotencyKey);
+    const seriesMismatch =
+      seriesParam !== undefined &&
+      draft !== null &&
+      draft.seriesCode.toLowerCase() !== seriesParam.toLowerCase() &&
+      String(draft.tenureMonths) !== seriesParam;
+
     if (
       !draft ||
       alreadyPlaced ||
       draft.symbol !== holding.symbol ||
-      (prefillQty !== undefined && draft.qty !== prefillQty)
+      (prefillQty !== undefined && draft.qty !== prefillQty) ||
+      seriesMismatch
     ) {
-      const created = startDraft(holding.symbol, prefillQty);
-      if (created) setQtyInput(String(created.qty));
+      const created = startDraft(holding.symbol, prefillQty, seriesParam);
+      if (created) {
+        setQtyInput(String(created.qty));
+        setCustomFeeInput(created.feePerShare.toFixed(1));
+      }
     } else {
       setQtyInput(String(draft.qty));
+      setCustomFeeInput(draft.feePerShare.toFixed(1));
     }
-    track("slbm_ticket_opened", { symbol: holding.symbol });
+    track("slbm_ticket_opened", {
+      symbol: holding.symbol,
+      seriesCode: seriesParam ?? draft?.seriesCode ?? "SLBS-MAR27",
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [holding?.symbol, prefillQty]);
-
-  const draftQty = draft?.qty;
-  useEffect(() => {
-    if (draftQty !== undefined) setQtyInput(String(draftQty));
-  }, [draftQty]);
+  }, [holding?.symbol, prefillQty, seriesParam]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,7 +87,7 @@ export function OrderTicketPage() {
   if (!holding || !holding.eligible || !draft) {
     return (
       <div className="min-h-screen bg-ground text-text p-6 flex items-center justify-center">
-        <div className="bg-surface p-6 max-w-md w-full space-y-4">
+        <div className="bg-surface brutal-card p-6 max-w-md w-full space-y-4">
           <h1 className="text-h2">Stock not eligible for lending</h1>
           <p className="text-base text-text-2">
             Please choose an eligible stock from your holdings or the SLBM page.
@@ -89,52 +101,97 @@ export function OrderTicketPage() {
   }
 
   const isUnavailable = demoUnavailableSymbol === holding.symbol;
-  const freeQty = isUnavailable
-    ? 0
-    : Math.max(0, holding.totalQty - holding.pledgedQty);
-  const maxLotQty =
-    Math.floor(freeQty / holding.lotSize) * holding.lotSize || 0;
+  const availableQty = isUnavailable ? 0 : holding.availableQty;
 
-  const todayDate = formatShortDate(new Date());
-  const lockEndDate = formatShortDate(addDays(new Date(), draft.tenureDays));
-  const activeFeeBand: [number, number] =
-    draft.feeMode === "custom"
-      ? [Math.max(0.1, draft.feePct - 0.1), draft.feePct + 0.1]
-      : holding.feeBandPct;
-
-  const est = estimateEarnings(
-    draft.qty,
-    holding.price,
-    activeFeeBand,
-    draft.tenureDays
+  const activeSeries =
+    TENURE_OPTIONS.find((t) => t.code === draft.seriesCode) ?? TENURE_OPTIONS[2];
+  const seriesMarketFee = getSeriesMarketFee(
+    holding.marketFeePerShare,
+    activeSeries.feeScale
+  );
+  const seriesFeeBand = getSeriesFeeBand(
+    holding.feePerShareBand,
+    activeSeries.feeScale
   );
 
-  // Fee gauge & match likelihood (illustrative)
-  const bandMin = holding.feeBandPct[0];
-  const bandMax = holding.feeBandPct[1];
-  const gaugeMin = Math.max(0.5, Number((bandMin - 0.4).toFixed(1)));
-  const gaugeMax = Number((bandMax + 0.6).toFixed(1));
+  // Strict inline quantity validation (no silent reset)
+  const parsedQty = Number(qtyInput);
+  const isQtyWhole =
+    qtyInput.trim() !== "" &&
+    Number.isInteger(parsedQty) &&
+    !Number.isNaN(parsedQty);
+  let qtyError: string | null = null;
+  if (!isUnavailable) {
+    if (availableQty === 0) {
+      qtyError =
+        "0 available shares left to lend (all shares are pledged, reserved, or currently lent).";
+    } else if (!isQtyWhole || parsedQty < 1) {
+      qtyError = "Enter a whole number of at least 1 share.";
+    } else if (parsedQty > availableQty) {
+      qtyError = `Exceeds available shares (${availableQty} available of ${holding.totalQty} total).`;
+    }
+  }
+
+  // Strict inline custom fee validation (never silently keep old fee when input is invalid)
+  const parsedFee = parseFloat(customFeeInput);
+  let feeError: string | null = null;
+  if (draft.feeMode === "custom") {
+    if (
+      customFeeInput.trim() === "" ||
+      Number.isNaN(parsedFee) ||
+      parsedFee < 0.5 ||
+      parsedFee > 500
+    ) {
+      feeError = `Enter a valid lending fee between ₹0.5 and ${formatINR(500)} per share.`;
+    }
+  }
+
+  const isFormValid = !isUnavailable && qtyError === null && feeError === null;
+
+  const todayDate = formatShortDate(new Date());
+  const effectiveQty = qtyError === null ? parsedQty : 0;
+  const effectiveFee =
+    draft.feeMode === "market"
+      ? seriesMarketFee
+      : feeError === null
+      ? parsedFee
+      : 0;
+
+  const activeFeeBand: [number, number] =
+    draft.feeMode === "custom"
+      ? [
+          Math.max(0.5, Number((effectiveFee * 0.9).toFixed(1))),
+          Number((effectiveFee * 1.1).toFixed(1)),
+        ]
+      : seriesFeeBand;
+
+  const est = estimateEarnings(effectiveQty, activeFeeBand, 1);
+
+  // Fee gauge & match likelihood (illustrative, in ₹/share)
+  const bandMin = seriesFeeBand[0];
+  const bandMax = seriesFeeBand[1];
+  const gaugeMin = Math.max(0.5, Number((bandMin * 0.7).toFixed(1)));
+  const gaugeMax = Number((bandMax * 1.3).toFixed(1));
   const feePosPct = Math.min(
     100,
     Math.max(
       0,
-      ((draft.feePct - gaugeMin) / Math.max(0.1, gaugeMax - gaugeMin)) * 100
+      ((effectiveFee - gaugeMin) / Math.max(0.1, gaugeMax - gaugeMin)) * 100
     )
   );
   const matchLikelihood =
-    draft.feePct <= holding.marketFeePct
+    effectiveFee <= 0
+      ? "Invalid"
+      : effectiveFee <= seriesMarketFee
       ? "High"
-      : draft.feePct <= bandMax
+      : effectiveFee <= bandMax
       ? "Medium"
       : "Low";
 
-  const stepQty = (deltaLots: number) => {
-    setLotNotice(null);
-    const next = draft.qty + deltaLots * holding.lotSize;
-    const clamped = Math.max(
-      holding.lotSize,
-      Math.min(holding.totalQty, next)
-    );
+  const stepQty = (delta: number) => {
+    const base = isQtyWhole && parsedQty >= 1 ? parsedQty : 1;
+    const clamped = Math.max(1, Math.min(availableQty, base + delta));
+    setQtyInput(String(clamped));
     updateDraft({ qty: clamped });
     track("slbm_ticket_field_changed", {
       field: "qty",
@@ -143,68 +200,80 @@ export function OrderTicketPage() {
     });
   };
 
-  const commitQtyInput = (rawStr: string) => {
-    const parsed = parseInt(rawStr, 10);
-    if (Number.isNaN(parsed) || parsed <= 0) {
-      setQtyInput(String(draft.qty));
-      return;
-    }
-    const clampedRaw = Math.min(holding.totalQty, Math.max(holding.lotSize, parsed));
-    const rounded = Math.max(
-      holding.lotSize,
-      Math.min(
-        holding.totalQty,
-        Math.round(clampedRaw / holding.lotSize) * holding.lotSize
-      )
-    );
-
-    if (rounded !== parsed && holding.lotSize > 1) {
-      setLotNotice(
-        `Adjusted from ${parsed} to ${rounded} shares to match ${holding.symbol} lot size of ${holding.lotSize}.`
-      );
-    } else if (parsed > holding.totalQty) {
-      setLotNotice(
-        `Capped at ${holding.totalQty} shares (your total ${holding.symbol} holding).`
-      );
+  const handleQtyChange = (rawStr: string) => {
+    setQtyInput(rawStr);
+    const n = Number(rawStr);
+    if (
+      rawStr.trim() !== "" &&
+      Number.isInteger(n) &&
+      n >= 1 &&
+      n <= availableQty
+    ) {
+      updateDraft({ qty: n });
+      track("slbm_ticket_field_changed", {
+        field: "qty_input",
+        value: n,
+        symbol: holding.symbol,
+      });
     } else {
-      setLotNotice(null);
+      updateDraft({ qty: 0 });
     }
-
-    updateDraft({ qty: rounded });
-    setQtyInput(String(rounded));
-    track("slbm_ticket_field_changed", {
-      field: "qty_input",
-      value: rounded,
-      symbol: holding.symbol,
-    });
   };
 
   const handleMaxEligible = () => {
-    setLotNotice(null);
-    const target = Math.max(holding.lotSize, maxLotQty);
-    updateDraft({ qty: target });
+    setQtyInput(String(availableQty));
+    updateDraft({ qty: availableQty });
     track("slbm_ticket_field_changed", {
       field: "qty_max",
-      value: target,
+      value: availableQty,
       symbol: holding.symbol,
     });
   };
 
-  const handleTenureChange = (months: 1 | 2 | 3, days: number) => {
-    updateDraft({ tenureMonths: months, tenureDays: days });
+  const handleSeriesChange = (opt: (typeof TENURE_OPTIONS)[number]) => {
+    const nextBand = getSeriesFeeBand(holding.feePerShareBand, opt.feeScale);
+    const nextMarketFee = getSeriesMarketFee(
+      holding.marketFeePerShare,
+      opt.feeScale
+    );
+    const nextFee =
+      draft.feeMode === "market"
+        ? nextMarketFee
+        : feeError === null
+        ? parsedFee
+        : nextMarketFee;
+
+    if (draft.feeMode === "market") {
+      setCustomFeeInput(nextMarketFee.toFixed(1));
+    }
+
+    updateDraft({
+      seriesCode: opt.code,
+      tenureMonths: opt.months,
+      tenureDays: opt.daysToExpiry,
+      reverseLegDate: opt.reverseLegDate,
+      feePerShareBand: nextBand,
+      feePerShare: nextFee,
+    });
     track("slbm_ticket_field_changed", {
-      field: "tenure",
-      value: months,
+      field: "series",
+      value: opt.code,
       symbol: holding.symbol,
     });
   };
 
   const handleFeeMode = (mode: "market" | "custom") => {
-    const feePct =
-      mode === "market"
-        ? holding.marketFeePct
-        : parseFloat(customFeeInput) || holding.marketFeePct;
-    updateDraft({ feeMode: mode, feePct });
+    if (mode === "market") {
+      setCustomFeeInput(seriesMarketFee.toFixed(1));
+      updateDraft({ feeMode: "market", feePerShare: seriesMarketFee });
+    } else {
+      const parsed = parseFloat(customFeeInput);
+      updateDraft({
+        feeMode: "custom",
+        feePerShare:
+          !Number.isNaN(parsed) && parsed >= 0.5 && parsed <= 500 ? parsed : 0,
+      });
+    }
     track("slbm_ticket_field_changed", {
       field: "feeMode",
       value: mode,
@@ -215,13 +284,20 @@ export function OrderTicketPage() {
   const handleCustomFeeChange = (val: string) => {
     setCustomFeeInput(val);
     const parsed = parseFloat(val);
-    if (!Number.isNaN(parsed) && parsed > 0 && parsed <= 25) {
-      updateDraft({ feeMode: "custom", feePct: parsed });
+    if (
+      val.trim() !== "" &&
+      !Number.isNaN(parsed) &&
+      parsed >= 0.5 &&
+      parsed <= 500
+    ) {
+      updateDraft({ feeMode: "custom", feePerShare: parsed });
       track("slbm_ticket_field_changed", {
-        field: "feePct",
+        field: "feePerShare",
         value: parsed,
         symbol: holding.symbol,
       });
+    } else {
+      updateDraft({ feeMode: "custom", feePerShare: 0 });
     }
   };
 
@@ -262,8 +338,8 @@ export function OrderTicketPage() {
             <StatusBanner
               tone="error"
               statusLabel="Shares unavailable (F4)"
-              title="No free shares available right now"
-              description="Your shares were sold, pledged, or blocked since the last estimate."
+              title="No available shares right now"
+              description="Your shares were sold, pledged, or reserved since the last estimate."
               primaryAction={
                 <button
                   type="button"
@@ -282,23 +358,17 @@ export function OrderTicketPage() {
             />
           )}
 
-          {/* Decision 1: Quantity in lots */}
+          {/* Decision 1: Quantity */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="qty-input"
-                className="text-small font-medium text-text inline-flex items-center gap-1.5 flex-wrap"
+                className="text-small font-medium text-text"
               >
-                <span>
-                  1. Quantity to lend{" "}
-                  {holding.lotSize > 1
-                    ? `(lots of ${holding.lotSize})`
-                    : "(shares)"}
-                </span>
-                {holding.lotSize > 1 && <IllustrativeTag />}
+                1. Quantity to lend (shares)
               </label>
               <span className="text-small text-text-3 font-mono">
-                Free: {freeQty} / {holding.totalQty}
+                Available: {availableQty} / {holding.totalQty}
               </span>
             </div>
 
@@ -306,7 +376,7 @@ export function OrderTicketPage() {
               <button
                 type="button"
                 onClick={() => stepQty(-1)}
-                disabled={isUnavailable || draft.qty <= holding.lotSize}
+                disabled={isUnavailable || availableQty === 0 || parsedQty <= 1}
                 aria-label="Decrease quantity"
                 className="min-w-[48px] min-h-[48px] bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] flex items-center justify-center hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none"
               >
@@ -317,19 +387,14 @@ export function OrderTicketPage() {
                 <input
                   id="qty-input"
                   type="number"
-                  min={holding.lotSize}
-                  max={holding.totalQty}
-                  step={holding.lotSize}
-                  disabled={isUnavailable}
-                  value={qtyInput}
-                  onChange={(e) => setQtyInput(e.target.value)}
-                  onBlur={() => commitQtyInput(qtyInput)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      commitQtyInput(qtyInput);
-                    }
-                  }}
+                  min={1}
+                  max={Math.max(1, availableQty)}
+                  step={1}
+                  disabled={isUnavailable || availableQty === 0}
+                  value={isUnavailable ? "0" : qtyInput}
+                  onChange={(e) => handleQtyChange(e.target.value)}
                   aria-label="Quantity in shares"
+                  aria-invalid={qtyError !== null}
                   className="flex-1 min-w-0 bg-transparent font-mono text-lg font-medium text-text focus:outline-none"
                 />
                 <span className="hidden sm:inline text-small text-text-3 shrink-0 ml-2">
@@ -340,7 +405,11 @@ export function OrderTicketPage() {
               <button
                 type="button"
                 onClick={() => stepQty(1)}
-                disabled={isUnavailable || draft.qty >= holding.totalQty}
+                disabled={
+                  isUnavailable ||
+                  availableQty === 0 ||
+                  (isQtyWhole && parsedQty >= availableQty)
+                }
                 aria-label="Increase quantity"
                 className="min-w-[48px] min-h-[48px] bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] flex items-center justify-center hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none"
               >
@@ -350,55 +419,41 @@ export function OrderTicketPage() {
               <button
                 type="button"
                 onClick={handleMaxEligible}
-                disabled={isUnavailable}
+                disabled={isUnavailable || availableQty === 0}
                 className="min-h-[48px] px-4 bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] font-mono text-small font-semibold hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none shrink-0"
               >
                 Max eligible
               </button>
             </div>
 
-            {holding.lotSize > 1 && (
-              <p className="text-small text-text-3 font-mono">
-                Lot hint: enter multiples of {holding.lotSize} shares. Non-lot
-                entries round automatically.
-              </p>
-            )}
-
-            {lotNotice && (
+            {qtyError && (
               <p
-                role="status"
-                className="text-small text-status-warn bg-status-warn-tint p-2.5 font-mono"
+                role="alert"
+                className="text-small text-status-error bg-status-error-tint border-2 border-status-error p-2.5 font-mono"
               >
-                {lotNotice}
-              </p>
-            )}
-
-            {holding.pledgedQty > 0 && draft.qty > freeQty && !isUnavailable && (
-              <p className="text-small text-status-warn bg-status-warn-tint p-2.5 font-mono">
-                Note: {holding.pledgedQty} of your {holding.totalQty} shares are
-                pledged. Submitting {draft.qty} will trigger a DP rejection (F1)
-                so you can see the 1-tap fix.
+                {qtyError}
               </p>
             )}
           </div>
 
-          {/* Decision 2: Tenure (3 equal-width square cells with visible separators) */}
+          {/* Decision 2: Fixed Monthly Series */}
           <div className="space-y-2">
-            <div className="text-small font-medium text-text">
-              2. Lending tenure
+            <div className="flex items-center justify-between gap-2 text-small font-medium text-text">
+              <span>2. SLBS contract series</span>
+              <span className="font-mono text-text-3">{activeSeries.code}</span>
             </div>
             <div
               className="grid grid-cols-3 divide-x-2 divide-text bg-ground border-2 border-text shadow-[3px_3px_0_0_#04080F]"
               role="group"
-              aria-label="Tenure presets"
+              aria-label="Contract series presets"
             >
               {TENURE_OPTIONS.map((opt) => {
-                const selected = draft.tenureMonths === opt.months;
+                const selected = draft.seriesCode === opt.code;
                 return (
                   <button
-                    key={opt.months}
+                    key={opt.code}
                     type="button"
-                    onClick={() => handleTenureChange(opt.months, opt.days)}
+                    onClick={() => handleSeriesChange(opt)}
                     aria-pressed={selected}
                     className={`min-h-[68px] h-full p-2 sm:p-3 text-left flex flex-col justify-between transition-colors ${
                       selected
@@ -420,7 +475,7 @@ export function OrderTicketPage() {
                       </span>
                     ) : (
                       <span className="text-[13px] font-mono text-text-3 mt-1">
-                        {opt.days} days
+                        Exp {opt.reverseLegDate}
                       </span>
                     )}
                   </button>
@@ -429,10 +484,10 @@ export function OrderTicketPage() {
             </div>
           </div>
 
-          {/* Decision 3: Fee (2 equal-width square cells with visible separator) */}
+          {/* Decision 3: Per-Share Lending Fee (₹/share) */}
           <div className="space-y-2">
             <div className="text-small font-medium text-text">
-              3. Lending fee
+              3. Lending fee (₹ per share)
             </div>
             <div
               className="grid grid-cols-2 divide-x-2 divide-text bg-ground border-2 border-text shadow-[3px_3px_0_0_#04080F]"
@@ -451,13 +506,13 @@ export function OrderTicketPage() {
               >
                 <div className="flex items-center justify-between gap-1 w-full">
                   <span className="font-mono text-small font-medium text-text">
-                    Market-based ({holding.marketFeePct.toFixed(1)}% p.a.)
+                    Market (₹{seriesMarketFee.toFixed(1)}/sh)
                   </span>
                   {draft.feeMode === "market" && (
                     <Check className="w-4 h-4 shrink-0 text-text" aria-hidden="true" />
                   )}
                 </div>
-                <span className="inline-block w-fit font-display text-[13px] font-semibold px-1.5 py-0.5 border-2 border-text bg-accent text-text mt-1">
+                <span className="inline-block w-fit font-display text-[13px] font-medium px-1.5 py-0.5 border-2 border-text bg-accent text-text mt-1">
                   Recommended
                 </span>
               </button>
@@ -481,34 +536,43 @@ export function OrderTicketPage() {
                   )}
                 </div>
                 <span className="text-[13px] font-mono text-text-3 mt-1">
-                  Custom % p.a.
+                  Custom ₹/share
                 </span>
               </button>
             </div>
 
             {draft.feeMode === "custom" && (
-              <div className="pt-2">
+              <div className="pt-2 space-y-2">
                 <label
                   htmlFor="custom-fee-input"
-                  className="block text-small font-medium text-text mb-1"
+                  className="block text-small font-medium text-text"
                 >
-                  Annualised lending fee (% p.a.)
+                  Lending fee (₹ per share)
                 </label>
                 <input
                   id="custom-fee-input"
                   type="number"
-                  step="0.1"
-                  min="0.1"
-                  max="25"
+                  step="0.5"
+                  min="0.5"
+                  max="500"
                   value={customFeeInput}
                   onChange={(e) => handleCustomFeeChange(e.target.value)}
-                  className="w-full min-h-[44px] px-3 bg-ground border border-hairline font-mono text-base"
+                  aria-invalid={feeError !== null}
+                  className="w-full min-h-[44px] px-3 bg-ground border-2 border-text font-mono text-base"
                 />
+                {feeError && (
+                  <p
+                    role="alert"
+                    className="text-small text-status-error bg-status-error-tint border-2 border-status-error p-2.5 font-mono"
+                  >
+                    {feeError}
+                  </p>
+                )}
               </div>
             )}
           </div>
 
-          {/* Read-only visual (b): Your fee vs market band gauge */}
+          {/* Read-only visual: Your fee vs market band gauge */}
           <div className="bg-ground p-4 border-2 border-text space-y-2">
             <div className="flex items-center justify-between gap-2 text-small font-mono">
               <span className="text-text-2">Your fee vs market band</span>
@@ -518,7 +582,6 @@ export function OrderTicketPage() {
               </span>
             </div>
             <div className="relative h-4 bg-surface border-2 border-text">
-              {/* Market band fill */}
               <div
                 className="absolute top-0 bottom-0 bg-accent"
                 style={{
@@ -526,47 +589,48 @@ export function OrderTicketPage() {
                   width: `${((bandMax - bandMin) / (gaugeMax - gaugeMin)) * 100}%`,
                 }}
               />
-              {/* Chosen fee marker */}
-              <div
-                className="absolute top-0 bottom-0 w-2 bg-text"
-                style={{ left: `calc(${feePosPct}% - 4px)` }}
-              />
+              {effectiveFee > 0 && (
+                <div
+                  className="absolute top-0 bottom-0 w-2 bg-text"
+                  style={{ left: `calc(${feePosPct}% - 4px)` }}
+                />
+              )}
             </div>
             <div className="flex justify-between text-[13px] font-mono text-text-3">
-              <span>{gaugeMin.toFixed(1)}%</span>
+              <span>₹{gaugeMin.toFixed(1)}/sh</span>
               <span>
-                Market band: {bandMin.toFixed(1)}%–{bandMax.toFixed(1)}%
+                Market band: ₹{bandMin.toFixed(1)}–₹{bandMax.toFixed(1)}/sh
               </span>
-              <span>{gaugeMax.toFixed(1)}%</span>
+              <span>₹{gaugeMax.toFixed(1)}/sh</span>
             </div>
           </div>
 
-          {/* Read-only visual (a): Lock-in timeline bar */}
+          {/* Read-only visual: Fixed Series Reverse-Leg Timeline */}
           <div className="bg-ground p-4 border-2 border-text space-y-2">
             <div className="flex items-center justify-between text-small font-mono">
-              <span className="text-text-2">Lock-in &amp; fee accrual</span>
+              <span className="text-text-2">Series reverse-leg expiry</span>
               <span className="font-medium text-text">
-                {draft.tenureDays} days
+                {activeSeries.code}
               </span>
             </div>
             <div className="h-3 bg-surface border-2 border-text flex">
               <div className="w-full bg-accent border-r-2 border-text" />
             </div>
             <div className="flex flex-wrap justify-between gap-2 text-[13px] font-mono text-text-3">
-              <span>Start: {todayDate}</span>
-              <span>Return: {lockEndDate}</span>
+              <span>First leg: {todayDate}</span>
+              <span>Reverse leg: {activeSeries.reverseLegDate}</span>
             </div>
           </div>
 
-          {/* Read-only visual (d): You can't sell these shares meanwhile */}
+          {/* Non-sellable notice */}
           <div className="bg-ground-alt p-4 border-2 border-text flex items-start gap-3">
             <Lock className="w-5 h-5 shrink-0 mt-0.5 text-text" aria-hidden="true" />
             <div className="text-small text-text-2">
               <strong className="text-text">
                 You can&apos;t sell these shares meanwhile.
               </strong>{" "}
-              Matched shares stay locked until {lockEndDate} (or until an early
-              recall settles).
+              Matched shares stay locked until reverse-leg settlement on{" "}
+              {activeSeries.reverseLegDate} (or until an early recall settles).
             </div>
           </div>
 
@@ -576,32 +640,49 @@ export function OrderTicketPage() {
               Live order summary
             </div>
             <div className="flex justify-between text-small">
-              <span className="text-text-2">Shares locked</span>
+              <span className="text-text-2">Shares to lend</span>
               <span className="font-medium text-right">
-                {draft.qty} {holding.symbol}
+                {effectiveQty} {holding.symbol}
               </span>
             </div>
             <div className="flex justify-between text-small">
-              <span className="text-text-2">Est. earnings range</span>
+              <span className="text-text-2">Fee per share</span>
+              <span className="font-medium text-right">
+                {effectiveFee > 0 ? `₹${effectiveFee.toFixed(1)}/share` : "Invalid"}
+              </span>
+            </div>
+            <div className="flex justify-between text-small">
+              <span className="text-text-2">Est. gross lending fee</span>
               <span className="font-medium text-right">
                 {est.formattedRange}
               </span>
             </div>
             <div className="flex justify-between text-small">
-              <span className="text-text-2">Lock-in end date</span>
-              <span className="font-medium text-right">{lockEndDate}</span>
+              <span className="text-text-2">Charges &amp; taxes</span>
+              <span className="text-right text-text-3">
+                Subject to confirmation
+              </span>
+            </div>
+            <div className="flex justify-between text-small">
+              <span className="text-text-2">Reverse-leg date</span>
+              <span className="font-medium text-right">
+                {activeSeries.reverseLegDate}
+              </span>
             </div>
             <div className="pt-2 border-t border-hairline text-small text-text-2">
-              Estimate, not guaranteed ({est.timestamp}).
+              Gross estimate before brokerage, exchange, DP &amp; GST charges;
+              not guaranteed ({est.timestamp}).
             </div>
           </div>
 
           {/* Continue to Review */}
           <button
             type="button"
-            disabled={isUnavailable}
-            aria-disabled={isUnavailable}
-            onClick={() => navigate("/slbm/review")}
+            disabled={!isFormValid}
+            aria-disabled={!isFormValid}
+            onClick={() => {
+              if (isFormValid) navigate("/slbm/review");
+            }}
             className="btn-primary w-full"
           >
             Review lending order

@@ -48,6 +48,16 @@
   - In `fullPage: true` Playwright screenshots, `position: fixed` elements (`Demo controls` collapsed button) are rendered at their `scrollY = 0` viewport offset (`bottom: 16px`), which visually sits over mid-page content in full-page stitched captures; at runtime, `pb-24` on `AppFooter` and `pb-20` on mobile `OrderTicketPage` ensure the launcher never obscures footer text or primary CTAs when scrolled.
   - All holdings, price series, fee bands, and settlement participant marks remain illustrative mock data.
 
+## 4. Post-Audit Upgrade Verification (6 December 2026 — v2)
+
+After implementing Phases 1–3 (consistent share accounting, strict ticket validation, `F6` empty-state consistency, `?series=` prefill, `F3` remainder re-matching, `F5` `Recalled` banner + simulated settlement, NSE SLBS `₹/share` per-share fees, fixed monthly series `SLBS-JAN27/FEB27/MAR27`, lot size `1`, `Lend again` CTA, and refined analytics):
+
+- **`npm run test:unit`:** **PASS** (`26` UI `.tsx` files scanned — `0` hardcoded numeric `₹` estimates, `0` raw `[VERIFY]`/wordmark placeholders).
+- **`npm run lint`:** **PASS** (`0` errors, `0` warnings).
+- **`npm run build`:** **PASS** (`tsc -b && vite build`).
+- **`npm run test:e2e`:** **PASS (`15/15`)** across `390×844` mobile and `1440×900` desktop, including new assertions for share accounting (`0 available · 12 pledged · 88 lent`), invalid qty/fee inline errors + disabled CTA, `?series=SLBS-JAN27` prefill, `F6` full-page empty state, `F3` remainder recovery, `F5` `Recalled` banner + simulated settlement, and `Lend again` on `Closed` orders.
+- **WCAG 2 AA Contrast:** **0 failures** (`docs/screens/contrast-results.json`).
+
 ---
 
 ## Live deployment

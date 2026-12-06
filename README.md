@@ -6,15 +6,14 @@ Built from `/docs/Nubra_SLBM_PRD.md`, `/docs/Nubra_SLBM_Tech_Stack.md` (Section 
 
 ---
 
-## Live demo
+## Repository
 
-https://nubra-omega.vercel.app/
+https://github.com/gourav05052004/Nubra
 
 ### GitHub Repo "About" Suggestion
 
-- **Description:** `Clickable mobile-first & desktop prototype for Nubra's SLBM (Securities Lending and Borrowing Mechanism) page and first lending order journey — Warm Paper Ledger UI, React + TypeScript + Vite + Zustand.`
-- **Website:** `https://nubra-omega.vercel.app/`
-- **Topics:** `slbm`, `fintech`, `react`, `typescript`, `tailwindcss`, `zustand`, `playwright`, `prototype`
+- **Description:** `Clickable mobile-first & desktop prototype for Nubra's SLBM/SLBS (Securities Lending & Borrowing) page and first lending order journey — Neubrutalist Cool Ledger UI, React + TypeScript + Vite + Zustand.`
+- **Topics:** `slbm`, `slbs`, `fintech`, `react`, `typescript`, `tailwindcss`, `zustand`, `playwright`, `prototype`
 
 ## Reviewer guide
 
@@ -24,8 +23,8 @@ https://nubra-omega.vercel.app/
 
 ## Tech
 
-- **Frontend:** React 18, TypeScript, Vite (lazy-loaded routes, `base: "/"`), Tailwind CSS (`#f4f1ea` Warm Paper Ledger tokens), Framer Motion, Lucide React
-- **State & Persistence:** Zustand + pure order state machine (`src/state/orderMachine.ts`), `sessionStorage` rehydration with graceful `/slbm` fallback
+- **Frontend:** React 18, TypeScript, Vite (lazy-loaded routes, `base: "/"`), Tailwind CSS (`#DAE3E5` / `#A1C6EA` / `#BBD1EA` / `#507DBC` / `#04080F` Neubrutalist Cool Ledger tokens), Framer Motion, Lucide React
+- **State & Persistence:** Zustand + pure order state machine (`src/state/orderMachine.ts`), idempotent share-accounting reconciliation (`total`, `pledged`, `reserved`, `lent`, `available`), `sessionStorage` rehydration with graceful `/slbm` fallback
 - **Typography:** Self-hosted IBM Plex Sans & IBM Plex Mono via `@fontsource` (`font-display: swap`)
 - **Quality & Hosting:** ESLint, unit tests, Playwright E2E + axe-core + WCAG 2 / APCA contrast audit, Vercel (`vercel.json`) & Netlify (`public/_redirects`) SPA routing
 
@@ -52,14 +51,14 @@ npm run test:e2e  # Playwright E2E, axe-core, WCAG/APCA contrast & screenshot su
 
 | Route | Screen | Description |
 |---|---|---|
-| `/` | Redirect | Redirects to `/holdings` |
-| `/holdings` | Holdings | Summary strip (portfolio value, lendable value, 3m potential, avg idle days), inverse-ground idle-shares banner, filter chips (`All` / `Eligible` / `Not eligible`), sort, mini sparklines, idle-days bars, and square `Earn on idle shares` / `Not eligible` controls. |
-| `/stock/:symbol` | Stock Detail | e.g. `/stock/reliance`. Shows 12-week neutral SVG price chart, holding breakdown, and an inverse-ground SLBM prompt (`"You hold 100 shares. Lend them and earn about ₹X"`) when eligible. Friendly not-found state for unknown symbols. |
-| `/slbm` | SLBM Landing | Warm paper ledger landing page with subtle 4% ledger-grid on hero & process bands: live cycling browser-framed ticket + accrual step chart, 6 settlement placeholders, personalised estimator, interactive scroll-driven 3-node settlement diagram (`You → Clearing corp → Borrower`), inverse-ground idle-vs-lending calculator with monthly bar chart, equal-weight Earn vs Give-up ledger + 3-layer safety strip, fictional sample quotes, 3 tenure tiers, 6 multi-open FAQs, and closing banner. Supports F6 empty state. |
-| `/slbm/lend/:symbol` | Order Ticket | Bottom sheet on mobile / centred panel on desktop. 3 decisions: Quantity (lot stepper + editable input with lot rounding + `Max eligible`), equal-cell Tenure (`1/2/3 months`, `3 months` tagged `Recommended`), equal-cell Fee (`Market-based (recommended)` + `Set my own`). Includes read-only fee-vs-market-band gauge, lock-in timeline bar, non-sellable notice, and live Mono summary card. |
-| `/slbm/review` | Review & Consent | Receipt-style ledger slip with dotted leaders, illustrative charges, clearly framed required consent checkbox gating `Place lending order`, and idempotency key to prevent duplicate orders on double-tap. |
-| `/slbm/order/:id` | Order Status | Vertical square-node timeline with timestamps (`Submitted → Pending → Matched → Active`), skeleton loader for 1.5s sync states, live `Searching for borrower` square-pulse indicator + countdown, `MATCHED` stamp, order snapshot card, `What happens next`, `Modify fee` / `Cancel` on pending, and failure/edge recovery actions (`F1`–`F3`, `F7`). Friendly not-found state for unknown IDs. |
-| `/slbm/my-lending` | My Lending | Square segmented tabs (`Active` / `Pending` / `Closed`), accrual progress bars, earned-to-date count-up, cumulative earnings area charts, designed square-block SVG empty states, and `Request recall` with an accessible focus-trapped modal (`F5`). |
+| `/` | Home | Neubrutalist entry hub with live portfolio gross fee estimate, 5-step guided journey map, 4 core trust questions, and 3-stock preview. |
+| `/holdings` | Holdings | Summary strip (portfolio value, lendable value, gross potential, avg idle days), inverse-ground idle-shares banner, filter chips (`All` / `Eligible` / `Not eligible`), sort, mini sparklines, idle-days bars, real-time `available / pledged / reserved / lent` accounting, and square `Earn on idle shares` / `Not eligible` controls. |
+| `/stock/:symbol` | Stock Detail | e.g. `/stock/reliance`. Shows 12-week neutral SVG price chart, holding breakdown (`total`, `available`, `pledged`, `reserved/lent`), and an inverse-ground SLBM prompt when eligible. Friendly not-found state for unknown symbols. |
+| `/slbm` | SLBM Landing | Trust-first landing page: live cycling ticket preview + step chart, 6 settlement infrastructure cards, 4-question jump strip, personalised per-share gross estimator, eligible shares list, 3-node settlement diagram (`You → Clearing corp → Borrower`), Safety + Earn vs Give-up + Early recall cards, 3 fixed monthly series cards (`SLBS-JAN27/FEB27/MAR27`), 6 multi-open FAQs, and closing banner. Consistent `F6` empty state across all sections. |
+| `/slbm/lend/:symbol` | Order Ticket | Bottom sheet on mobile / centred panel on desktop. 3 decisions: Quantity (stepper + strict inline validation), fixed monthly Series (`Jan/Feb/Mar 2027` with reverse-leg dates), Fee in `₹/share` (`Market` + `Set my own` with strict inline validation). Includes fee-vs-market band gauge, reverse-leg bar, non-sellable notice, and gross vs. charges Mono summary. |
+| `/slbm/review` | Review & Consent | Receipt-style ledger slip with dotted leaders, gross fee vs. `Subject to confirmation` / `At actuals + GST` charges, required consent checkbox gating `Place lending order`, and idempotency key. |
+| `/slbm/order/:id` | Order Status | Vertical square-node timeline (`Submitted → Matching → Matched & Settling → Active Lending` + `Recalled` / `Closed`), skeleton loader, live `Searching for borrower` indicator, inline `Modify fee` (`₹/share`), `Cancel`, and `F1`–`F3`, `F5`, `F7` recovery actions. |
+| `/slbm/my-lending` | My Lending | Square segmented tabs (`Active` / `Pending` / `Closed`), series progress bars, gross earned-to-date, cumulative area charts, `Request recall` (`F5`) with reason selector & simulated settlement, and `Lend again` CTA on `Closed` orders. |
 
 ---
 
@@ -84,11 +83,11 @@ Click **`Demo controls`** in the bottom-right corner on any screen (opens as a `
 
 Every item below is an unconfirmed assumption from the PRD/Design/Tech Stack and is marked with an **Illustrative** badge/tooltip in the UI:
 
-1. **SLBM lot sizes & tenure/series structure (`[VERIFY]`):** `ITC` uses an illustrative lot size of `100`; `1/2/3 month` tenures map to placeholder series labels (`SLB-JAN27`, `SLB-FEB27`, `SLB-MAR27`).
-2. **Fee bands & quoting (`[VERIFY]`):** Annualised fee bands (`1.2%–2.2% p.a.`) and stock prices are illustrative mock data; `estimateEarnings()` labels all ₹ figures `"Estimate, not guaranteed"`.
-3. **Platform pricing & charges (`[VERIFY pricing]`):** Nubra platform fee is shown as `₹0 (placeholder)` and exchange/DP charges as `"At actuals"`. The landing page Pricing section is repurposed as the 3 tenure tiers per `DESIGN.md` §5.
-4. **Safety & settlement copy (`[VERIFY wording with compliance]`):** Clearing-corporation guarantee, borrower collateral, and 6 settlement participant logos are marked as placeholders/illustrative.
+1. **SLBS lot size & contract series (`[VERIFY]`):** All eligible stocks use NSE SLBS permitted lot size `1` (illustrative); monthly series (`SLBS-JAN27`, `SLBS-FEB27`, `SLBS-MAR27`) map to fixed reverse-leg expiry dates (`07 Jan`, `04 Feb`, `04 Mar 2027`).
+2. **Per-share fee bands & quoting (`[VERIFY]`):** Lending fees are shown in `₹ per share` for the selected series rather than annualised `% p.a.`; `estimateEarnings()` labels all figures as gross estimates before charges and `"Estimate, not guaranteed"`.
+3. **Platform pricing & charges (`[VERIFY pricing]`):** Nubra brokerage/platform fee is marked `"Subject to confirmation"` and exchange/NSCCL/DP/GST charges as `"At actuals + GST"`.
+4. **Safety & settlement copy (`[VERIFY wording with compliance]`):** Clearing-corporation guarantee, borrower collateral, and 6 settlement infrastructure cards are marked illustrative.
 5. **Corporate actions & voting rights (`[VERIFY]`):** Dividend pass-through and AGM/EGM voting-right pause wording is flagged for compliance verification.
-6. **Recall rules & timelines (`[VERIFY]`):** Early recall return timeline is shown as `"T+2 settlement days"`.
+6. **Recall rules & timelines (`[VERIFY]`):** Early recall return timing and accrued/forfeited fee treatment are governed by exchange & clearing rules (no guaranteed `T+2` promise).
 7. **Tax treatment (`[VERIFY with tax advisor]`):** Static FAQ note only; no tax calculation or reporting in v1.
 8. **Eligibility reasons (`[VERIFY]`):** `TCS` ineligibility reason (`"Not in the exchange SLBM eligible list for the current series."`) is illustrative.

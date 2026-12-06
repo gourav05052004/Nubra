@@ -280,3 +280,16 @@ A short summary: what changed (Parts A and B), test results (Part C), anything n
 why. Update /README.md (route map, Demo controls, new features) and append this prompt
 verbatim to /PROMPTS.md.
 ```
+
+
+---
+
+## Audit & Production-Readiness Upgrade Prompts (v2 — Neubrutalist Cool Ledger + SLBS Mechanics)
+
+1. **Neubrutalist 5-Color Redesign & Home Entry Hub:**
+   - Replaced Warm Paper palette with the 5-color Neubrutalist Cool Ledger palette (`#04080F` Ink Black, `#507DBC` Glaucous, `#A1C6EA` Powder Blue, `#BBD1EA` Pale Sky, `#DAE3E5` Alabaster Grey), `2px` ink borders, and hard offset shadows.
+   - Added a dedicated `/` Home entry hub (`src/pages/HomePage.tsx`) with live portfolio summary, 5-step journey map, and 4 trust questions.
+2. **Audit-Driven Functional, Financial & Analytics Fixes (Phases 1–5):**
+   - Implemented idempotent share accounting (`total`, `pledged`, `reserved`, `lent`, `available`) via `reconcileHoldingsWithOrders()` in `src/state/store.ts` to prevent duplicate lending of the same shares.
+   - Replaced annualised `% p.a.` fees and rolling `30/60/90` day tenures with NSE SLBS-aligned per-share (`₹/share`) fees, fixed monthly contract series (`SLBS-JAN27/FEB27/MAR27`) with reverse-leg dates, permitted lot size `1`, separated gross fees from `Subject to confirmation` charges, and removed hardcoded `T+2` recall guarantees.
+   - Fixed strict inline validation on `OrderTicketPage`, consistent `F6` empty state across `/slbm`, `?series=` prefill from `/slbm`, `F3` partial-match recovery (`Keep pending`, `Lower fee for remainder`, `Cancel remainder`), `F5` `Recalled` banner + simulated settlement + `Lend again` CTA, and refined analytics (`slbm_first_leg_settled`, `first_time` vs `repeat` lenders, recall reason tracking, `slbm_complaint_flagged`, `slbm_duplicate_blocked`, `slbm_balance_inconsistency`).

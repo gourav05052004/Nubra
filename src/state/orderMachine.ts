@@ -1,5 +1,3 @@
-import { addDays, formatShortDate } from "@/lib/format";
-
 export type OrderStatus =
   | "Draft"
   | "Submitted"
@@ -18,12 +16,14 @@ export interface OrderDraft {
   symbol: string;
   name: string;
   qty: number;
+  seriesCode: "SLBS-JAN27" | "SLBS-FEB27" | "SLBS-MAR27";
   tenureMonths: 1 | 2 | 3;
   tenureDays: number;
+  reverseLegDate: string;
   feeMode: "market" | "custom";
-  feePct: number;
+  feePerShare: number;
   price: number;
-  feeBandPct: [number, number];
+  feePerShareBand: [number, number];
   lotSize: number;
   idempotencyKey: string;
 }
@@ -36,20 +36,25 @@ export interface LendOrder {
   qty: number;
   matchedQty: number;
   price: number;
+  seriesCode: "SLBS-JAN27" | "SLBS-FEB27" | "SLBS-MAR27";
   tenureMonths: 1 | 2 | 3;
   tenureDays: number;
+  reverseLegDate: string;
   feeMode: "market" | "custom";
-  feePct: number;
-  feeBandPct: [number, number];
+  feePerShare: number;
+  feePerShareBand: [number, number];
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
   returnDate: string;
+  elapsedDays: number;
   earnedToDate: number;
+  lenderType: "first_time" | "repeat";
   rejectionReason?: string;
   suggestedQty?: number;
   alertSet?: boolean;
   recallRequestedAt?: string;
+  recallReason?: "liquidity_need" | "misunderstanding";
   statusHistory: Array<{
     status: OrderStatus;
     at: string;
@@ -65,12 +70,12 @@ export type OrderAction =
   | { type: "PARTIAL_MATCH"; matchedQty: number }
   | { type: "EXPIRE" }
   | { type: "ACTIVATE" }
-  | { type: "MODIFY_FEE"; feePct: number }
+  | { type: "MODIFY_FEE"; feePerShare: number }
   | { type: "SET_ALERT" }
   | { type: "CANCEL" }
   | { type: "CANCEL_REMAINDER" }
-  | { type: "REQUEST_RECALL" }
-  | { type: "CLOSE" };
+  | { type: "REQUEST_RECALL"; reason?: "liquidity_need" | "misunderstanding" }
+  | { type: "CLOSE"; note?: string };
 
 function nowLabel(): string {
   return new Date().toLocaleTimeString("en-IN", {
@@ -84,10 +89,9 @@ function nowLabel(): string {
 export function createOrderFromDraft(
   draft: OrderDraft,
   id: string,
-  initialStatus: OrderStatus = "Submitted"
+  initialStatus: OrderStatus = "Submitted",
+  lenderType: "first_time" | "repeat" = "first_time"
 ): LendOrder {
-  const now = new Date();
-  const returnDate = formatShortDate(addDays(now, draft.tenureDays));
   const at = nowLabel();
 
   return {
@@ -98,16 +102,20 @@ export function createOrderFromDraft(
     qty: draft.qty,
     matchedQty: 0,
     price: draft.price,
+    seriesCode: draft.seriesCode,
     tenureMonths: draft.tenureMonths,
     tenureDays: draft.tenureDays,
+    reverseLegDate: draft.reverseLegDate,
     feeMode: draft.feeMode,
-    feePct: draft.feePct,
-    feeBandPct: draft.feeBandPct,
+    feePerShare: draft.feePerShare,
+    feePerShareBand: draft.feePerShareBand,
     status: initialStatus,
     createdAt: at,
     updatedAt: at,
-    returnDate,
+    returnDate: draft.reverseLegDate,
+    elapsedDays: 0,
     earnedToDate: 0,
+    lenderType,
     statusHistory: [
       {
         status: initialStatus,
@@ -115,7 +123,7 @@ export function createOrderFromDraft(
         note:
           initialStatus === "Checking"
             ? "Connection timed out; checking order status."
-            : "Order sent to Nubra & exchange SLBM.",
+            : `Order sent to Nubra & exchange SLBS (${draft.seriesCode}).`,
       },
     ],
   };
@@ -129,6 +137,7 @@ export function transitionOrder(
 
   switch (action.type) {
     case "TIMEOUT_CHECK":
+      if (order.status === "Checking") return order;
       return {
         ...order,
         status: "Checking",
@@ -180,21 +189,25 @@ export function transitionOrder(
       ) {
         return order;
       }
-      const dailyEst = Math.round(
-        (order.qty * order.price * (order.feePct / 100)) / 365
+      const simulatedElapsed = Math.max(order.elapsedDays, 1);
+      const grossTotal = order.qty * order.feePerShare;
+      const accrued = Math.max(
+        order.earnedToDate,
+        Math.round(grossTotal * (simulatedElapsed / Math.max(1, order.tenureDays)))
       );
       return {
         ...order,
         status: "Matched",
         matchedQty: order.qty,
-        earnedToDate: Math.max(order.earnedToDate, dailyEst),
+        elapsedDays: simulatedElapsed,
+        earnedToDate: accrued,
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
           {
             status: "Matched",
             at,
-            note: `All ${order.qty} shares matched with a borrower.`,
+            note: `All ${order.qty} shares matched; first-leg settlement queued.`,
           },
         ],
       };
@@ -203,14 +216,19 @@ export function transitionOrder(
     case "PARTIAL_MATCH": {
       if (order.status !== "Pending") return order;
       const matched = Math.min(order.qty, Math.max(1, action.matchedQty));
-      const dailyEst = Math.round(
-        (matched * order.price * (order.feePct / 100)) / 365
+      const simulatedElapsed = Math.max(order.elapsedDays, 1);
+      const accrued = Math.max(
+        order.earnedToDate,
+        Math.round(
+          matched * order.feePerShare * (simulatedElapsed / Math.max(1, order.tenureDays))
+        )
       );
       return {
         ...order,
         status: "PartiallyMatched",
         matchedQty: matched,
-        earnedToDate: Math.max(order.earnedToDate, dailyEst),
+        elapsedDays: simulatedElapsed,
+        earnedToDate: accrued,
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
@@ -234,26 +252,35 @@ export function transitionOrder(
           {
             status: "Expired",
             at,
-            note: "No borrower matched within the current window.",
+            note: "No borrower matched within the session window.",
           },
         ],
       };
 
-    case "ACTIVATE":
+    case "ACTIVATE": {
       if (order.status !== "Matched") return order;
+      const elapsed = Math.min(order.tenureDays, Math.max(order.elapsedDays, 12));
+      const grossTotal = (order.matchedQty || order.qty) * order.feePerShare;
+      const accrued = Math.max(
+        order.earnedToDate,
+        Math.round(grossTotal * (elapsed / Math.max(1, order.tenureDays)))
+      );
       return {
         ...order,
         status: "Active",
+        elapsedDays: elapsed,
+        earnedToDate: accrued,
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
           {
             status: "Active",
             at,
-            note: "Shares locked in SLBM; lending fee accruing.",
+            note: "First-leg settlement completed; shares lent & accruing.",
           },
         ],
       };
+    }
 
     case "MODIFY_FEE": {
       const nextStatus: OrderStatus =
@@ -261,7 +288,7 @@ export function transitionOrder(
       return {
         ...order,
         feeMode: "custom",
-        feePct: action.feePct,
+        feePerShare: action.feePerShare,
         status: nextStatus,
         updatedAt: at,
         statusHistory: [
@@ -269,7 +296,7 @@ export function transitionOrder(
           {
             status: nextStatus,
             at,
-            note: `Fee updated to ${action.feePct.toFixed(1)}% p.a.`,
+            note: `Fee updated to ₹${action.feePerShare.toFixed(1)}/share.`,
           },
         ],
       };
@@ -296,23 +323,34 @@ export function transitionOrder(
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
-          { status: "Cancelled", at, note: "Cancelled by user." },
+          { status: "Cancelled", at, note: "Cancelled by user; reserved shares released." },
         ],
       };
 
     case "CANCEL_REMAINDER": {
       if (order.status !== "PartiallyMatched") return order;
+      const elapsed = Math.min(order.tenureDays, Math.max(order.elapsedDays, 12));
+      const accrued = Math.max(
+        order.earnedToDate,
+        Math.round(
+          order.matchedQty *
+            order.feePerShare *
+            (elapsed / Math.max(1, order.tenureDays))
+        )
+      );
       return {
         ...order,
         qty: order.matchedQty,
         status: "Active",
+        elapsedDays: elapsed,
+        earnedToDate: accrued,
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
           {
             status: "Active",
             at,
-            note: `Remainder cancelled; ${order.matchedQty} shares active.`,
+            note: `Unmatched remainder cancelled; ${order.matchedQty} shares active.`,
           },
         ],
       };
@@ -326,25 +364,33 @@ export function transitionOrder(
         ...order,
         status: "Recalled",
         recallRequestedAt: at,
+        recallReason: action.reason ?? "liquidity_need",
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
           {
             status: "Recalled",
             at,
-            note: "Early recall requested. Expected return in T+2 settlement days (illustrative).",
+            note: "Recall submitted; processing via clearing corporation (timeline subject to exchange rules).",
           },
         ],
       };
 
     case "CLOSE":
+      if (order.status === "Closed") return order;
       return {
         ...order,
         status: "Closed",
         updatedAt: at,
         statusHistory: [
           ...order.statusHistory,
-          { status: "Closed", at, note: "Shares returned and fee credited." },
+          {
+            status: "Closed",
+            at,
+            note:
+              action.note ??
+              "Reverse-leg settled; shares returned to demat and net fee credited.",
+          },
         ],
       };
 

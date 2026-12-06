@@ -30,23 +30,10 @@
     {
       "route": "mobile:home",
       "pair": {
-        "sample": "Read section",
-        "fg": "rgb(161,198,234)",
-        "bg": "rgb(4,8,15)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 11.25,
-        "wcagPass": true,
-        "apcaLc": 69.7
-      }
-    },
-    {
-      "route": "mobile:home",
-      "pair": {
-        "sample": "High demand",
+        "sample": "Holdings discovery",
         "fg": "rgb(4,8,15)",
         "bg": "rgb(161,198,234)",
-        "fontSizePx": 13,
+        "fontSizePx": 16,
         "isLarge": false,
         "wcag2": 11.25,
         "wcagPass": true,
@@ -56,14 +43,14 @@
     {
       "route": "mobile:home",
       "pair": {
-        "sample": "Reliance Industries Ltd",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(187,209,234)",
+        "sample": "Read section",
+        "fg": "rgb(161,198,234)",
+        "bg": "rgb(4,8,15)",
         "fontSizePx": 13,
         "isLarge": false,
-        "wcag2": 8.85,
+        "wcag2": 11.25,
         "wcagPass": true,
-        "apcaLc": 72.3
+        "apcaLc": 69.7
       }
     },
     {
@@ -134,7 +121,7 @@
     {
       "route": "mobile:stock-reliance",
       "pair": {
-        "sample": "Free (unpledged)",
+        "sample": "Available to lend",
         "fg": "rgb(30,45,69)",
         "bg": "rgb(161,198,234)",
         "fontSizePx": 13,
@@ -212,7 +199,7 @@
     {
       "route": "mobile:slbm-landing",
       "pair": {
-        "sample": "Series:",
+        "sample": "SLBS contract series & charges",
         "fg": "rgb(30,45,69)",
         "bg": "rgb(161,198,234)",
         "fontSizePx": 13,
@@ -238,7 +225,7 @@
     {
       "route": "mobile:order-ticket",
       "pair": {
-        "sample": "Free:",
+        "sample": "Available:",
         "fg": "rgb(30,45,69)",
         "bg": "rgb(187,209,234)",
         "fontSizePx": 13,
@@ -251,7 +238,7 @@
     {
       "route": "mobile:order-ticket",
       "pair": {
-        "sample": "3 months",
+        "sample": "Mar 2027 series",
         "fg": "rgb(4,8,15)",
         "bg": "rgb(161,198,234)",
         "fontSizePx": 13,
@@ -327,19 +314,6 @@
       }
     },
     {
-      "route": "desktop:home",
-      "pair": {
-        "sample": "Reliance Industries Ltd",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(187,209,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 8.85,
-        "wcagPass": true,
-        "apcaLc": 72.3
-      }
-    },
-    {
       "route": "desktop:holdings",
       "pair": {
         "sample": "Holdings",
@@ -390,7 +364,33 @@
         "wcagPass": true,
         "apcaLc": 65.3
       }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "Start lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "NSE · Equity",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
     }
   ],
-  "apcaMissCount": 43
+  "apcaMissCount": 41
 }

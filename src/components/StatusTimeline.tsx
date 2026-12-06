@@ -19,22 +19,22 @@ const STEPS: StepDef[] = [
   {
     key: "Submitted",
     label: "Submitted",
-    detail: "Order received by Nubra and sent to exchange SLBM",
+    detail: "Order received by Nubra and sent to exchange SLBS",
   },
   {
     key: "Pending",
-    label: "Pending",
-    detail: "Waiting for a borrower to match your lending offer",
+    label: "Matching (Pending)",
+    detail: "Waiting in SLBS order book for a borrower match",
   },
   {
     key: "Matched",
-    label: "Matched",
-    detail: "Borrower found and shares blocked for the tenure",
+    label: "Matched & Settling",
+    detail: "Borrower matched; first-leg demat block & settlement",
   },
   {
     key: "Active",
-    label: "Active",
-    detail: "Lending fee accruing daily until return date",
+    label: "Active Lending",
+    detail: "First-leg settled; shares lent & earning lending fee",
   },
 ];
 
@@ -67,7 +67,11 @@ export function StatusTimeline({
       if (stepKey === "Matched") return "warn";
       return "upcoming";
     }
-    if (status === "Recalled" || status === "Closed") {
+    if (status === "Recalled") {
+      if (stepKey === "Active") return "warn";
+      return "done";
+    }
+    if (status === "Closed") {
       return "done";
     }
 
@@ -103,18 +107,39 @@ export function StatusTimeline({
         } else if (step.key === "Pending" && status === "Expired") {
           labelText = "No borrower matched yet";
           detailText =
-            "Session window closed with no matching borrower. Your shares remain free.";
+            "Session window closed with no matching borrower. Reserved shares released.";
           historyStatus = "Expired";
         } else if (step.key === "Pending" && status === "Cancelled") {
           labelText = "Cancelled";
           detailText =
-            "Cancelled before matching. Your shares remain free in demat.";
+            "Cancelled before matching. Reserved shares released to available balance.";
           historyStatus = "Cancelled";
         } else if (step.key === "Submitted" && status === "Checking") {
           labelText = "Checking order status";
           detailText =
             "Verifying order status via idempotent order key — no duplicate submit.";
           historyStatus = "Checking";
+        } else if (step.key === "Active" && status === "Recalled") {
+          labelText = "Recall processing";
+          detailText =
+            "Early recall submitted; awaiting clearing settlement & share return.";
+          historyStatus = "Recalled";
+        } else if (step.key === "Active" && status === "Closed") {
+          labelText = "Closed & Settled";
+          detailText =
+            "Shares returned to demat and lending fee settled.";
+          historyStatus = "Closed";
+        } else if (
+          (status === "Rejected" || status === "Cancelled" || status === "Expired") &&
+          state === "upcoming"
+        ) {
+          detailText =
+            status === "Rejected"
+              ? "Not reached — order rejected during pre-trade check."
+              : "Not reached — order ended before matching.";
+        } else if (status === "Matched" && step.key === "Active") {
+          detailText =
+            "Next step: Shares become actively lent once first-leg settlement completes.";
         }
 
         return (
@@ -168,6 +193,14 @@ export function StatusTimeline({
                       now
                     </span>
                   )}
+                  {(status === "Rejected" ||
+                    status === "Cancelled" ||
+                    status === "Expired") &&
+                    state === "upcoming" && (
+                      <span className="text-[12px] px-1.5 py-0.5 bg-ground border border-hairline text-text-3 font-mono">
+                        Not reached
+                      </span>
+                    )}
                 </div>
                 {(() => {
                   const match = [...statusHistory]

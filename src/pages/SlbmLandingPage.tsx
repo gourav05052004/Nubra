@@ -8,7 +8,6 @@ import { EarnVsGiveUpCard } from "@/components/EarnVsGiveUpCard";
 import { EarningsEstimator } from "@/components/EarningsEstimator";
 import { HeroTicketPreview } from "@/components/HeroTicketPreview";
 import { HowItWorksAct } from "@/components/HowItWorksAct";
-import { InverseCalculatorBand } from "@/components/InverseCalculatorBand";
 import { AnimatedINRRange } from "@/components/AnimatedINR";
 import { IllustrativeTag } from "@/components/IllustrativeTag";
 import { useSlbmStore } from "@/state/store";
@@ -20,19 +19,19 @@ import { TENURE_OPTIONS } from "@/mocks/holdings";
 const FAQ_ITEMS = [
   {
     q: "Is it safe to lend my shares?",
-    a: "Your shares stay yours. Every SLBM contract is settled through the exchange's clearing corporation, which guarantees settlement and collects collateral from the borrower.",
+    a: "Your shares stay yours. Every SLBS contract is settled through the exchange's clearing corporation, which guarantees settlement and collects collateral from the borrower.",
   },
   {
     q: "What do I give up while shares are on loan?",
-    a: "You cannot sell or pledge the lent shares until the tenure ends or an early recall settles, and you do not hold voting rights during that period.",
+    a: "You cannot sell or pledge the lent shares until the contract reverse-leg settles or an early recall completes, and you do not hold voting rights during that period.",
   },
   {
     q: "What if no one borrows my shares?",
-    a: "Your order stays Pending until a borrower matches. If no borrower matches before the window closes, nothing is locked and you can lower your fee, set an alert, or cancel anytime.",
+    a: "Your order stays Pending until a borrower matches. If no borrower matches before the session closes, reserved shares are released back to your available balance and you can lower your per-share fee, set an alert, or cancel anytime.",
   },
   {
     q: "Can I get my shares back early if I need to sell?",
-    a: "Yes, you can submit a recall request from My Lending. Shares typically return in T+2 settlement days, and you keep the fee earned up to recall settlement.",
+    a: "Yes, you can submit an early recall request from My Lending. Return timelines and fee retention are governed by exchange and clearing corporation recall rules (not instant).",
   },
   {
     q: "How is lending income taxed?",
@@ -45,7 +44,7 @@ const FAQ_ITEMS = [
 ];
 
 const SETTLEMENT_PARTICIPANTS = [
-  { name: "NSE SLBM", role: "Exchange book" },
+  { name: "NSE SLBS", role: "Exchange book" },
   { name: "NSCCL", role: "Clearing corp" },
   { name: "CDSL", role: "Depository" },
   { name: "NSDL", role: "Depository" },
@@ -55,9 +54,9 @@ const SETTLEMENT_PARTICIPANTS = [
 
 const FOUR_QUESTIONS = [
   { num: "01", q: "Is it safe?", hint: "Clearing corp guaranteed", href: "#safety" },
-  { num: "02", q: "What do I earn?", hint: "Rupees on your shares", href: "#eligible-shares" },
+  { num: "02", q: "What do I earn?", hint: "₹/share on your holdings", href: "#eligible-shares" },
   { num: "03", q: "What do I give up?", hint: "Lock-in & voting pause", href: "#tradeoffs" },
-  { num: "04", q: "Can I get out?", hint: "Early recall in T+2", href: "#recall" },
+  { num: "04", q: "Can I get out?", hint: "Early recall via exchange", href: "#recall" },
 ];
 
 export function SlbmLandingPage() {
@@ -75,7 +74,7 @@ export function SlbmLandingPage() {
     () =>
       demoNoEligible
         ? []
-        : holdings.filter((h) => h.eligible && h.totalQty - h.pledgedQty > 0),
+        : holdings.filter((h) => h.eligible && h.availableQty > 0),
     [holdings, demoNoEligible]
   );
 
@@ -85,15 +84,16 @@ export function SlbmLandingPage() {
     let shares = 0;
     let ts = "As of today";
     for (const h of eligibleHoldings) {
-      const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
-      const est = estimateEarnings(freeQty, h.price, h.feeBandPct, 90);
+      const est = estimateEarnings(h.availableQty, h.feePerShareBand, 1);
       low += est.low;
       high += est.high;
-      shares += freeQty;
+      shares += h.availableQty;
       ts = est.timestamp;
     }
     return { low, high, shares, ts };
   }, [eligibleHoldings]);
+
+  const defaultSeries = TENURE_OPTIONS[2];
 
   const toggleFaq = (idx: number) => {
     setOpenFaqs((prev) =>
@@ -124,18 +124,18 @@ export function SlbmLandingPage() {
                 {eligibleHoldings.length > 0 ? (
                   <div className="bg-ground brutal-card-lg p-5 max-w-xl">
                     <div className="text-small text-text-3 mb-1">
-                      Personalised estimate · {heroTotals.shares} eligible
-                      shares
+                      Personalised gross estimate · {heroTotals.shares} available
+                      shares ({defaultSeries.label})
                     </div>
                     <p className="font-display font-semibold text-xl text-text">
-                      Your eligible shares could earn about{" "}
+                      Your available shares could earn about{" "}
                       <span className="font-mono">
                         <AnimatedINRRange
                           low={heroTotals.low}
                           high={heroTotals.high}
                         />
                       </span>{" "}
-                      over 3 months
+                      gross before charges
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-text-3">
                       <span>Estimate, not guaranteed</span>
@@ -152,9 +152,9 @@ export function SlbmLandingPage() {
                           No eligible shares in your holdings right now
                         </h2>
                         <p className="text-small text-text-2 mt-1">
-                          Only unpledged stocks on the exchange SLBM list can be
-                          lent. Examples of eligible stocks: RELIANCE, INFY,
-                          HDFCBANK, ITC.
+                          Only unpledged, unreserved stocks on the exchange SLBS
+                          list can be lent. Examples of eligible stocks:
+                          RELIANCE, INFY, HDFCBANK, ITC.
                         </p>
                       </div>
                     </div>
@@ -180,10 +180,17 @@ export function SlbmLandingPage() {
                 )}
 
                 <div className="flex flex-wrap gap-3">
-                  <a href="#eligible-shares" className="btn-primary">
-                    <span>See my eligible shares</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                  {eligibleHoldings.length > 0 ? (
+                    <a href="#eligible-shares" className="btn-primary">
+                      <span>See my eligible shares</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link to="/holdings" className="btn-primary">
+                      <span>View holdings</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <a href="#process" className="btn-secondary">
                     How it works
                   </a>
@@ -198,9 +205,26 @@ export function SlbmLandingPage() {
                 </div>
               </div>
 
-              {/* Right: Live cycling browser-framed ticket + earnings accrual step chart */}
+              {/* Right: Live cycling ticket preview (only when eligible shares exist; F6 shows consistent empty preview) */}
               <div className="lg:col-span-5">
-                <HeroTicketPreview holdings={holdings} />
+                {eligibleHoldings.length > 0 ? (
+                  <HeroTicketPreview holdings={eligibleHoldings} />
+                ) : (
+                  <div className="bg-ground brutal-card-lg p-6 space-y-3">
+                    <div className="text-small font-mono uppercase tracking-wider text-text-3">
+                      Ticket preview unavailable
+                    </div>
+                    <h2 className="text-h2">No lendable shares available</h2>
+                    <p className="text-small text-text-2">
+                      When you hold available, unpledged SLBS-eligible shares,
+                      your live order preview and gross ₹/share accrual curve
+                      will appear here.
+                    </p>
+                    <Link to="/holdings" className="btn-secondary w-full">
+                      Check Holdings status
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -208,7 +232,7 @@ export function SlbmLandingPage() {
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-ground brutal-card p-6">
                 <div className="text-small text-text-3 mb-1">
-                  Est. 3-month earnings
+                  Est. gross fee ({defaultSeries.code})
                 </div>
                 <div className="text-figure font-mono text-text">
                   {eligibleHoldings.length > 0 ? (
@@ -221,20 +245,24 @@ export function SlbmLandingPage() {
                   )}
                 </div>
                 <div className="text-small text-text-3 mt-1">
-                  Across {eligibleHoldings.length} eligible stocks · Not guaranteed
+                  {eligibleHoldings.length > 0
+                    ? `Across ${eligibleHoldings.length} eligible stocks · Before charges`
+                    : "No eligible shares available right now"}
                 </div>
               </div>
 
               <div className="bg-ground brutal-card p-6">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-small text-text-3">
-                    Recommended tenure
+                    Recommended series
                   </span>
                   <IllustrativeTag />
                 </div>
-                <div className="text-figure font-mono text-text">3 months</div>
+                <div className="text-figure font-mono text-text">
+                  {defaultSeries.label}
+                </div>
                 <div className="text-small text-text-3 mt-1">
-                  90-day series · Early recall available
+                  Reverse leg: {defaultSeries.reverseLegDate} · Early recall supported
                 </div>
               </div>
 
@@ -245,7 +273,7 @@ export function SlbmLandingPage() {
                 </div>
                 <div className="text-figure font-mono text-text">100% yours</div>
                 <div className="text-small text-text-3 mt-1">
-                  Shares return to your demat at maturity
+                  Shares return to your demat on reverse-leg settlement
                 </div>
               </div>
             </div>
@@ -323,19 +351,27 @@ export function SlbmLandingPage() {
                   See rupees on your own shares, not abstract percentages
                 </h2>
                 <p className="text-base text-text-2">
-                  Pick any eligible holding and tenure to see an illustrative
-                  earnings range before you ever open an order ticket.
+                  Pick any eligible holding and SLBS contract series to see an
+                  illustrative gross ₹/share estimate before you open an order
+                  ticket.
                 </p>
               </div>
               <div className="lg:col-span-7">
                 {eligibleHoldings.length > 0 ? (
                   <EarningsEstimator
-                    holdings={holdings}
+                    holdings={eligibleHoldings}
                     initialSymbol={focusedStock}
                   />
                 ) : (
-                  <div className="bg-surface p-6 text-small text-text-3">
-                    Estimator is unavailable when you have 0 eligible shares.
+                  <div className="bg-surface brutal-card p-6 text-small text-text-2 space-y-3">
+                    <div className="font-display font-bold text-lg text-text">
+                      Estimator unavailable
+                    </div>
+                    <p>
+                      You currently have 0 available eligible shares to
+                      estimate. Restore sample holdings or check your demat
+                      portfolio.
+                    </p>
                   </div>
                 )}
               </div>
@@ -345,19 +381,17 @@ export function SlbmLandingPage() {
             <div id="eligible-shares">
               <h3 className="text-h2 mb-4">Your eligible shares</h3>
               {eligibleHoldings.length === 0 ? (
-                <div className="bg-surface p-6 text-base text-text-2">
-                  No eligible holdings found. Turn off F6 in Demo controls or
-                  restore sample holdings above.
+                <div className="bg-surface brutal-card p-6 text-base text-text-2">
+                  No eligible holdings available. Turn off F6 in Demo controls
+                  or restore sample holdings above.
                 </div>
               ) : (
                 <div className="space-y-3">
                   {eligibleHoldings.map((h) => {
-                    const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
                     const est = estimateEarnings(
-                      freeQty,
-                      h.price,
-                      h.feeBandPct,
-                      90
+                      h.availableQty,
+                      h.feePerShareBand,
+                      1
                     );
                     const isFocused =
                       focusedStock?.toUpperCase() === h.symbol.toUpperCase();
@@ -381,16 +415,19 @@ export function SlbmLandingPage() {
                             </span>
                           </div>
                           <div className="text-small text-text-2 mt-1 font-mono">
-                            {freeQty} free shares
-                            {h.pledgedQty > 0 ? ` (${h.pledgedQty} pledged)` : ""} · LTP{" "}
-                            {formatINR(h.price)}
+                            {h.availableQty} available
+                            {h.pledgedQty > 0 ? ` · ${h.pledgedQty} pledged` : ""}
+                            {h.reservedQty > 0 ? ` · ${h.reservedQty} reserved` : ""}
+                            {h.lentQty > 0 ? ` · ${h.lentQty} lent` : ""} · LTP{" "}
+                            {formatINR(h.price)} · Market ~₹
+                            {h.marketFeePerShare.toFixed(1)}/share
                           </div>
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                           <div className="text-left sm:text-right">
                             <div className="text-small text-text-3">
-                              Est. 3m earnings
+                              Est. gross fee ({defaultSeries.code})
                             </div>
                             <div className="font-mono font-medium text-base">
                               {est.formattedRange}
@@ -421,10 +458,7 @@ export function SlbmLandingPage() {
         {/* 5. How lending works act (--ground-alt + ledger grid) */}
         <HowItWorksAct />
 
-        {/* 6. Interactive Calculator band (--ground-inverse) */}
-        <InverseCalculatorBand holdings={holdings} />
-
-        {/* 7. Risk next to reward + Three decisions only (--ground) */}
+        {/* 6. Risk next to reward + Three decisions only (--ground) */}
         <section className="bg-ground band-pad">
           <div className="container-page space-y-16">
             <div className="space-y-6">
@@ -452,13 +486,13 @@ export function SlbmLandingPage() {
                     <IllustrativeTag />
                   </div>
                   <h3 className="text-h2">
-                    Early recall anytime in T+2 settlement days
+                    Early recall via exchange settlement rules
                   </h3>
                   <p className="text-small text-text-2">
-                    Plans changed and need to sell? Submit a recall request from{" "}
-                    <strong>My Lending</strong>. Your shares return in T+2
-                    settlement days, and you keep the lending fee accrued up to
-                    recall settlement.
+                    Plans changed and need to sell? Submit an early recall
+                    request from <strong>My Lending</strong>. Recall processing
+                    and share return follow clearing corporation rules (not
+                    instant; subject to compliance confirmation).
                   </p>
                 </div>
                 <Link to="/slbm/my-lending" className="btn-secondary shrink-0">
@@ -473,7 +507,6 @@ export function SlbmLandingPage() {
                   <span>Order ticket anatomy · 3 decisions only</span>
                   <IllustrativeTag variant="badge" />
                 </div>
-                {/* Geometric square ledger SVG artwork showing smart defaults */}
                 <svg
                   viewBox="0 0 420 132"
                   className="w-full h-auto block"
@@ -481,7 +514,7 @@ export function SlbmLandingPage() {
                   aria-label="Three-decision order ticket geometric diagram"
                 >
                   <desc>
-                    Three equal square blocks representing Quantity, Tenure, and
+                    Three equal square blocks representing Quantity, Series, and
                     Fee decisions with smart defaults.
                   </desc>
                   <rect x="0" y="10" width="128" height="110" fill="#DAE3E5" stroke="#04080F" strokeWidth="2" />
@@ -489,17 +522,17 @@ export function SlbmLandingPage() {
                   <rect x="292" y="10" width="128" height="110" fill="#A1C6EA" stroke="#04080F" strokeWidth="2" />
                   <text x="16" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#1E2D45">01</text>
                   <text x="16" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Quantity</text>
-                  <text x="16" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">Max free</text>
+                  <text x="16" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">Max avail.</text>
                   <text x="162" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#04080F">02</text>
-                  <text x="162" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Tenure</text>
-                  <text x="162" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#04080F">3 months</text>
+                  <text x="162" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Series</text>
+                  <text x="162" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#04080F">Mar 2027</text>
                   <text x="308" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#1E2D45">03</text>
                   <text x="308" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Fee</text>
-                  <text x="308" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">Market rate</text>
+                  <text x="308" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">₹/share</text>
                 </svg>
                 <div className="text-small text-text-2">
-                  The order ticket asks only 3 things: quantity in lots, tenure,
-                  and fee preference.
+                  The order ticket asks only 3 things: share quantity, fixed
+                  monthly series, and per-share lending fee.
                 </div>
               </div>
 
@@ -511,96 +544,38 @@ export function SlbmLandingPage() {
                   Smart defaults so your first lend takes under a minute
                 </h2>
                 <p className="text-base text-text-2">
-                  Quantity defaults to your maximum free shares, tenure defaults
-                  to 3 months, and fee defaults to market-based.
+                  Quantity defaults to your available unpledged shares, series
+                  defaults to Mar 2027, and fee defaults to the illustrative
+                  market rate in ₹ per share.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 8. Testimonials (--ground-inverse): Illustrative investor perspectives */}
-        <section className="bg-ground-inverse text-text-inverse band-pad">
-          <div className="container-page">
-            <div className="flex flex-wrap items-center gap-2 text-small text-text-inverse/80 mb-6">
-              <span>
-                Illustrative investor perspectives (sample personas — not real
-                customers)
-              </span>
-              <IllustrativeTag inverse />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-6 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
-                <p className="font-display text-2xl leading-snug mb-6">
-                  &ldquo;I&apos;ve held RELIANCE for four years. Seeing the
-                  exact rupee estimate next to what I give up made it an easy
-                  decision.&rdquo;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-10 h-10 bg-accent text-ground-inverse border-2 border-ground-alt flex items-center justify-center font-mono text-small font-bold"
-                    aria-hidden="true"
-                  >
-                    AM
-                  </div>
-                  <div className="text-small">
-                    <div className="font-medium">
-                      A. Mehta · Illustrative persona
-                    </div>
-                    <div className="text-text-inverse/80">
-                      Long-term investor · 4-yr RELIANCE holder
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-3 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
-                <p className="text-base mb-6">
-                  &ldquo;When my first order didn&apos;t match immediately, the
-                  status screen told me why and suggested a lower fee.&rdquo;
-                </p>
-                <div className="text-small text-text-inverse/80 font-mono">
-                  R. Nair · Illustrative persona
-                </div>
-              </div>
-
-              <div className="lg:col-span-3 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
-                <p className="text-base mb-6">
-                  &ldquo;No jargon wall. Three choices and a plain summary
-                  before I confirmed.&rdquo;
-                </p>
-                <div className="text-small text-text-inverse/80 font-mono">
-                  S. Kulkarni · Illustrative persona
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. Pricing / Tenure options (--ground) */}
-        <section className="bg-ground band-pad">
+        {/* 7. Contract Series & Charges (--ground-alt) */}
+        <section className="bg-ground-alt band-pad border-t-2 border-text">
           <div className="container-page">
             <div className="max-w-2xl mb-8">
               <div className="flex items-center gap-2 text-small uppercase tracking-wider text-text-3 mb-2">
-                <span>Tenure tiers &amp; charges</span>
+                <span>SLBS contract series &amp; charges</span>
                 <IllustrativeTag variant="badge" />
               </div>
-              <h2 className="text-h1 mb-2">Pick a lending duration</h2>
+              <h2 className="text-h1 mb-2">Pick a monthly contract series</h2>
               <p className="text-base text-text-2">
-                Nubra platform fee is ₹0 (illustrative — exchange &amp; DP
-                charges at actuals). Choose the tenure that fits how long you
-                plan to hold.
+                SLBS contracts expire on fixed monthly reverse-leg dates
+                (illustrative). Brokerage, exchange, clearing &amp; DP charges
+                are subject to confirmation before launch.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {TENURE_OPTIONS.map((opt) => (
                 <div
-                  key={opt.months}
+                  key={opt.code}
                   className={`p-6 flex flex-col justify-between ${
                     opt.recommended
-                      ? "bg-ground-alt brutal-card-lg"
+                      ? "bg-ground brutal-card-lg"
                       : "bg-surface brutal-card"
                   }`}
                 >
@@ -614,38 +589,48 @@ export function SlbmLandingPage() {
                       )}
                     </div>
                     <div className="text-small text-text-3 mb-4 font-mono">
-                      Series: {opt.series}
+                      Series: {opt.code}
                     </div>
                     <ul className="space-y-2 text-small text-text-2 mb-6">
                       <li className="flex items-center gap-2">
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{opt.days} days lock-in</span>
+                        <span>Reverse leg: {opt.reverseLegDate}</span>
                       </li>
                       <li className="flex items-center gap-2">
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Early recall available (T+2)</span>
+                        <span>Early recall via exchange rules</span>
                       </li>
                     </ul>
                   </div>
 
-                  <Link
-                    to={`/slbm/lend/${eligibleHoldings[0]?.symbol ?? "RELIANCE"}`}
-                    className={
-                      opt.recommended
-                        ? "btn-primary w-full"
-                        : "btn-secondary w-full"
-                    }
-                  >
-                    Lend for {opt.label}
-                  </Link>
+                  {eligibleHoldings.length > 0 ? (
+                    <Link
+                      to={`/slbm/lend/${eligibleHoldings[0].symbol}?series=${opt.code}`}
+                      className={
+                        opt.recommended
+                          ? "btn-primary w-full"
+                          : "btn-secondary w-full"
+                      }
+                    >
+                      Lend in {opt.label}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="btn-secondary w-full"
+                    >
+                      No eligible shares
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 10. FAQ (--ground-alt): 6 multi-open accordions */}
-        <section id="faq" className="bg-ground-alt band-pad border-t-2 border-text">
+        {/* 8. FAQ (--ground): 6 multi-open accordions */}
+        <section id="faq" className="bg-ground band-pad border-t-2 border-text">
           <div className="container-page">
             <div className="flex flex-wrap items-center gap-3 mb-8">
               <h2 className="text-h1">Frequently asked questions</h2>
@@ -655,7 +640,7 @@ export function SlbmLandingPage() {
               {FAQ_ITEMS.map((item, idx) => {
                 const isOpen = openFaqs.includes(idx);
                 return (
-                  <div key={item.q} className="bg-ground brutal-card">
+                  <div key={item.q} className="bg-surface brutal-card">
                     <button
                       type="button"
                       onClick={() => toggleFaq(idx)}
@@ -683,7 +668,7 @@ export function SlbmLandingPage() {
           </div>
         </section>
 
-        {/* 11. Closing (--ground-inverse) */}
+        {/* 9. Closing (--ground-inverse) */}
         <section className="bg-ground-inverse text-text-inverse band-pad">
           <div className="container-page flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -696,12 +681,18 @@ export function SlbmLandingPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                to={`/slbm/lend/${eligibleHoldings[0]?.symbol ?? "RELIANCE"}`}
-                className="btn-inverse"
-              >
-                Start lending
-              </Link>
+              {eligibleHoldings.length > 0 ? (
+                <Link
+                  to={`/slbm/lend/${eligibleHoldings[0].symbol}`}
+                  className="btn-inverse"
+                >
+                  Start lending
+                </Link>
+              ) : (
+                <Link to="/holdings" className="btn-inverse">
+                  Check Holdings
+                </Link>
+              )}
               <Link to="/holdings" className="btn-inverse-outline">
                 View holdings
               </Link>
@@ -710,7 +701,7 @@ export function SlbmLandingPage() {
         </section>
       </main>
 
-      {/* 12. Footer */}
+      {/* 10. Footer */}
       <AppFooter />
     </div>
   );

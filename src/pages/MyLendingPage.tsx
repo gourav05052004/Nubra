@@ -11,7 +11,6 @@ import { AnimatedINR } from "@/components/AnimatedINR";
 import { IllustrativeTag } from "@/components/IllustrativeTag";
 import { useSlbmStore } from "@/state/store";
 import { LendOrder } from "@/state/orderMachine";
-import { estimateEarnings } from "@/lib/estimate";
 import { formatINR } from "@/lib/format";
 
 type LendingTab = "Active" | "Pending" | "Closed";
@@ -50,14 +49,14 @@ export function MyLendingPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <div className="text-small uppercase tracking-wider text-text-3 mb-1">
-              SLBM Portfolio
+              SLBS Portfolio
             </div>
             <h1 className="text-h1">My Lending</h1>
           </div>
 
           <div className="bg-ground-alt brutal-card px-5 py-3">
             <div className="flex items-center gap-2 text-small text-text-3">
-              <span>Total earned to date</span>
+              <span>Gross earned to date</span>
               <IllustrativeTag />
             </div>
             <div className="text-figure font-mono">
@@ -106,10 +105,10 @@ export function MyLendingPage() {
               <h2 className="text-h2">No {tab.toLowerCase()} lends</h2>
               <p className="text-base text-text-2">
                 {tab === "Active"
-                  ? "Once a lend order matches with a borrower, it will appear here with daily fee accrual."
+                  ? "Once a lend order matches and settles its first leg, it will appear here with gross fee accrual."
                   : tab === "Pending"
                   ? "Orders waiting for a borrower match appear here."
-                  : "Completed, cancelled, or rejected orders appear here."}
+                  : "Completed, recalled-and-settled, cancelled, or rejected orders appear here."}
               </p>
               <Link to="/slbm" className="btn-primary">
                 Explore SLBM
@@ -120,18 +119,18 @@ export function MyLendingPage() {
         ) : (
           <div className="space-y-4">
             {visibleOrders.map((order) => {
-              const est = estimateEarnings(
-                order.matchedQty || order.qty,
-                order.price,
-                [order.feePct, order.feePct],
-                order.tenureDays
-              );
-              const projectedTotal = Math.max(est.mid, order.earnedToDate);
+              const effectiveQty = order.matchedQty || order.qty;
+              const grossTotal = Math.round(effectiveQty * order.feePerShare);
+              const projectedTotal = Math.max(grossTotal, order.earnedToDate);
               const elapsedDays =
                 order.status === "Closed"
                   ? order.tenureDays
-                  : order.status === "Active" || order.status === "Matched"
-                  ? Math.max(1, Math.min(order.tenureDays, 12))
+                  : order.elapsedDays > 0
+                  ? order.elapsedDays
+                  : order.status === "Active" ||
+                    order.status === "Matched" ||
+                    order.status === "Recalled"
+                  ? Math.min(order.tenureDays, 12)
                   : 0;
               const progressPct = Math.round(
                 (elapsedDays / Math.max(1, order.tenureDays)) * 100
@@ -168,14 +167,15 @@ export function MyLendingPage() {
                             </span>
                           </div>
                           <div className="text-small text-text-3 font-mono mt-1">
-                            Order {order.id} · {order.matchedQty || order.qty}{" "}
-                            shares · {order.feePct.toFixed(1)}% p.a.
+                            Order {order.id} · {effectiveQty} shares · ₹
+                            {order.feePerShare.toFixed(1)}/share ·{" "}
+                            {order.seriesCode}
                           </div>
                         </div>
 
                         <div className="text-left sm:text-right font-mono">
                           <div className="text-small text-text-3">
-                            Earned to date
+                            Gross earned to date
                           </div>
                           <div className="text-h2">
                             <AnimatedINR value={order.earnedToDate} />
@@ -187,11 +187,11 @@ export function MyLendingPage() {
                       <div>
                         <div className="flex justify-between text-[13px] font-mono text-text-3 mb-1">
                           <span>
-                            Tenure progress: {elapsedDays} / {order.tenureDays}{" "}
+                            Series progress: {elapsedDays} / {order.tenureDays}{" "}
                             days
                           </span>
                           <span>
-                            {progressPct}% · Est. total {formatINR(projectedTotal)}
+                            {progressPct}% · Est. gross {formatINR(projectedTotal)}
                           </span>
                         </div>
                         <div className="w-full h-3 bg-ground border-2 border-text">
@@ -203,9 +203,9 @@ export function MyLendingPage() {
                       </div>
 
                       {order.status === "Recalled" && (
-                        <div className="bg-status-warn-tint text-status-warn p-3 text-small font-mono">
-                          Early recall submitted — shares return in T+2
-                          settlement days; you keep fees earned until return.
+                        <div className="bg-status-warn-tint text-status-warn p-3 text-small font-mono border border-status-warn">
+                          Early recall submitted — processing via clearing
+                          corporation (timeline subject to exchange rules).
                         </div>
                       )}
                     </div>
@@ -224,11 +224,11 @@ export function MyLendingPage() {
                   <div className="pt-3 border-t-2 border-text flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-small">
                     <div className="font-mono text-text-2 inline-flex items-center gap-2 flex-wrap">
                       <span>
-                        Return date: <strong>{order.returnDate}</strong>
+                        Reverse-leg date: <strong>{order.returnDate}</strong>
                       </span>
                       {order.status === "Recalled" && (
                         <>
-                          <span>· Early recall in progress (T+2)</span>
+                          <span>· Recall processing</span>
                           <IllustrativeTag />
                         </>
                       )}
@@ -252,6 +252,15 @@ export function MyLendingPage() {
                           Request recall
                         </button>
                       )}
+
+                      {order.status === "Closed" && (
+                        <Link
+                          to={`/slbm/lend/${order.symbol}?qty=${effectiveQty}&series=${order.seriesCode}`}
+                          className="btn-primary py-2 px-4 min-h-[44px]"
+                        >
+                          Lend again
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -264,11 +273,14 @@ export function MyLendingPage() {
       {recallTarget && (
         <RecallModal
           order={recallTarget}
-          onConfirm={() => {
-            dispatchOrderAction(recallTarget.id, { type: "REQUEST_RECALL" });
+          onClose={() => setRecallTarget(null)}
+          onConfirm={(reason) => {
+            dispatchOrderAction(recallTarget.id, {
+              type: "REQUEST_RECALL",
+              reason,
+            });
             setRecallTarget(null);
           }}
-          onClose={() => setRecallTarget(null)}
         />
       )}
 

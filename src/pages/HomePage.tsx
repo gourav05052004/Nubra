@@ -106,12 +106,11 @@ export function HomePage() {
     for (const h of holdings) {
       portfolioValue += h.totalQty * h.price;
       if (h.eligible) {
-        const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
-        if (freeQty > 0) {
+        if (h.availableQty > 0) {
           eligibleCount += 1;
-          freeShares += freeQty;
-          lendableValue += freeQty * h.price;
-          const est = estimateEarnings(freeQty, h.price, h.feeBandPct, 90);
+          freeShares += h.availableQty;
+          lendableValue += h.availableQty * h.price;
+          const est = estimateEarnings(h.availableQty, h.feePerShareBand, 1);
           estLow += est.low;
           estHigh += est.high;
         }
@@ -160,33 +159,37 @@ export function HomePage() {
                   work.
                 </h1>
 
-                <p className="text-base sm:text-lg text-text-2 max-w-xl font-mono">
+                <p className="text-base sm:text-lg text-text-2 max-w-xl font-display leading-relaxed">
                   Long-term shares don&apos;t have to sit idle in demat. Earn a
                   lending fee on shares you already hold — with safety and
                   trade-offs explained upfront before you ever place an order.
                 </p>
 
                 {/* Live portfolio earnings snapshot */}
-                <div className="bg-ground brutal-card-lg p-5 max-w-xl space-y-2">
+                <div className="bg-ground brutal-card-lg p-6 max-w-xl space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-small font-mono text-text-3">
                     <span>
-                      Your sample demat · {summary.freeShares} eligible shares
+                      Your sample demat · {summary.freeShares} available shares
                     </span>
-                    <span>{summary.eligibleCount} stocks ready</span>
+                    <span className="px-2 py-0.5 bg-surface border border-hairline font-semibold text-text">
+                      {summary.eligibleCount} stocks ready
+                    </span>
                   </div>
                   <div className="font-display font-bold text-2xl sm:text-3xl text-text">
-                    Est. 3-month fee:{" "}
-                    <span className="font-mono">
+                    Est. gross fee:{" "}
+                    <span className="font-mono text-text">
                       <AnimatedINRRange
                         low={summary.estLow}
                         high={summary.estHigh}
                       />
                     </span>
                   </div>
-                  <div className="text-small font-mono text-text-3">
-                    Estimate, not guaranteed · Out of{" "}
-                    <AnimatedINR value={summary.portfolioValue} /> portfolio
-                    value
+                  <div className="text-small text-text-2">
+                    Illustrative gross estimate before charges (not guaranteed) · Out of{" "}
+                    <span className="font-mono font-medium text-text">
+                      <AnimatedINR value={summary.portfolioValue} />
+                    </span>{" "}
+                    portfolio value
                   </div>
                 </div>
 
@@ -226,32 +229,50 @@ export function HomePage() {
                 </div>
 
                 <ol className="space-y-2.5" aria-label="SLBM prototype journey steps">
-                  {JOURNEY_STEPS.map((item) => (
-                    <li key={item.step}>
-                      <Link
-                        to={item.to}
-                        className="bg-surface border-2 border-text p-3.5 flex items-center justify-between gap-3 no-underline hover:bg-ground-alt transition-colors shadow-[2px_2px_0_0_#04080F]"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <span className="px-2 py-0.5 bg-accent border-2 border-text font-mono text-small font-bold text-text shrink-0">
-                            {item.step}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="font-display font-bold text-base text-text">
-                              {item.title}
-                            </div>
-                            <div className="text-small text-text-2">
-                              {item.desc}
+                  {JOURNEY_STEPS.map((item) => {
+                    const isStart = item.step === "01";
+                    return (
+                      <li key={item.step}>
+                        <Link
+                          to={item.to}
+                          className={`p-3.5 flex items-center justify-between gap-3 no-underline transition-colors ${
+                            isStart
+                              ? "bg-ground-alt brutal-card-sm hover:bg-surface"
+                              : "bg-ground ledger-card hover:bg-surface"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span
+                              className={`px-2 py-0.5 border font-mono text-small font-bold shrink-0 ${
+                                isStart
+                                  ? "bg-accent border-text text-text"
+                                  : "bg-surface border-hairline text-text-2"
+                              }`}
+                            >
+                              {item.step}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-display font-bold text-base text-text flex items-center gap-2">
+                                <span>{item.title}</span>
+                                {isStart && (
+                                  <span className="text-[11px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-ground border border-text text-text">
+                                    Start here
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-small text-text-2 leading-snug mt-0.5">
+                                {item.desc}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <span className="text-small font-mono font-semibold text-text shrink-0 inline-flex items-center gap-1">
-                          <span className="hidden sm:inline">{item.cta}</span>
-                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+                          <span className="text-small font-mono font-semibold text-text shrink-0 inline-flex items-center gap-1">
+                            <span className="hidden sm:inline">{item.cta}</span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ol>
 
                 <div className="pt-2 border-t-2 border-text flex flex-wrap items-center justify-between gap-2">
@@ -336,60 +357,68 @@ export function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {holdings.slice(0, 3).map((h) => {
-                const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
                 const est = h.eligible
-                  ? estimateEarnings(freeQty, h.price, h.feeBandPct, 90)
+                  ? estimateEarnings(h.availableQty, h.feePerShareBand, 1)
                   : null;
                 return (
                   <div
                     key={h.symbol}
-                    className="bg-surface brutal-card p-5 flex flex-col justify-between gap-4"
+                    className="bg-surface brutal-card-sm p-5 flex flex-col justify-between gap-4"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <Link
                           to={`/stock/${h.symbol.toLowerCase()}`}
-                          className="text-h2 text-text hover:underline"
+                          className="text-h2 font-mono text-text hover:underline"
                         >
                           {h.symbol}
                         </Link>
                         <span
-                          className={`text-[13px] font-mono px-2 py-0.5 border-2 border-text font-medium ${
-                            h.eligible ? "bg-ground-alt text-text" : "bg-ground text-text-3"
+                          className={`text-[13px] font-mono px-2 py-0.5 border font-medium ${
+                            h.eligible
+                              ? "bg-ground-alt border-text text-text"
+                              : "bg-ground border-hairline text-text-3"
                           }`}
                         >
                           {h.demandLabel}
                         </span>
                       </div>
-                      <div className="text-small text-text-3 mb-3">{h.name}</div>
-                      <div className="bg-ground border-2 border-text p-3 font-mono text-small space-y-1">
-                        <div className="flex justify-between">
-                          <span className="text-text-3">Free / Total</span>
-                          <span className="font-medium text-text">
-                            {freeQty} / {h.totalQty} shares
+                      <div className="text-small text-text-2 mb-3">{h.name}</div>
+                      <div className="bg-ground ledger-card p-3 text-small space-y-1.5">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-text-3">Avail / Total</span>
+                          <span className="font-mono font-medium text-text">
+                            {h.availableQty} / {h.totalQty} shares
                           </span>
                         </div>
-                        <div className="flex justify-between">
+                        <div className="flex justify-between gap-2">
                           <span className="text-text-3">Idle in demat</span>
-                          <span className="font-medium text-text">
+                          <span className="font-mono font-medium text-text">
                             {h.idleDays} days
                           </span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-text-3">Est. 3m fee</span>
-                          <span className="font-semibold text-text">
+                        <div className="flex justify-between gap-2">
+                          <span className="text-text-3">Est. gross fee</span>
+                          <span className="font-mono font-semibold text-text">
                             {est ? est.formattedRange : "Not eligible"}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    {h.eligible ? (
+                    {h.eligible && h.availableQty > 0 ? (
                       <Link
                         to={`/slbm/lend/${h.symbol}`}
                         className="btn-primary w-full text-small"
                       >
                         Lend {h.symbol}
+                      </Link>
+                    ) : h.eligible ? (
+                      <Link
+                        to="/slbm/my-lending"
+                        className="btn-secondary w-full text-small"
+                      >
+                        Manage active lends
                       </Link>
                     ) : (
                       <Link
@@ -410,36 +439,36 @@ export function HomePage() {
         <section className="bg-ground-alt band-pad border-b-2 border-text">
           <div className="container-page">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-ground brutal-card p-6 space-y-2">
-                <div className="w-9 h-9 bg-accent border-2 border-text flex items-center justify-center mb-3">
+              <div className="bg-ground ledger-card-strong p-6 space-y-2.5">
+                <div className="w-9 h-9 bg-surface border border-text flex items-center justify-center mb-3">
                   <Layers className="w-5 h-5 text-text" aria-hidden="true" />
                 </div>
                 <h3 className="text-h2">Three decisions max</h3>
-                <p className="text-small text-text-2">
-                  Quantity (with lot rounding), 1/2/3 month tenure, and
+                <p className="text-small text-text-2 leading-relaxed">
+                  Quantity (with lot rounding), fixed monthly contract series, and
                   market-based or custom fee — each pre-filled with a smart
                   default.
                 </p>
               </div>
 
-              <div className="bg-ground brutal-card p-6 space-y-2">
-                <div className="w-9 h-9 bg-ground-alt border-2 border-text flex items-center justify-center mb-3">
+              <div className="bg-ground ledger-card-strong p-6 space-y-2.5">
+                <div className="w-9 h-9 bg-surface border border-text flex items-center justify-center mb-3">
                   <FileCheck2 className="w-5 h-5 text-text" aria-hidden="true" />
                 </div>
                 <h3 className="text-h2">Plain consent &amp; recovery</h3>
-                <p className="text-small text-text-2">
+                <p className="text-small text-text-2 leading-relaxed">
                   Receipt ledger with required acknowledgement, idempotent order
                   placement, and recovery flows for pledged, unmatched, and
                   partial matches.
                 </p>
               </div>
 
-              <div className="bg-ground brutal-card p-6 space-y-3">
-                <div className="w-9 h-9 bg-surface border-2 border-text flex items-center justify-center mb-1">
+              <div className="bg-ground ledger-card-strong p-6 space-y-3">
+                <div className="w-9 h-9 bg-surface border border-text flex items-center justify-center mb-1">
                   <SlidersHorizontal className="w-5 h-5 text-text" aria-hidden="true" />
                 </div>
                 <h3 className="text-h2">Live telemetry &amp; F1–F7</h3>
-                <p className="text-small text-text-2">
+                <p className="text-small text-text-2 leading-relaxed">
                   Use Demo controls to test rejected (F1), unmatched (F2),
                   partial match (F3), timeout (F7), and live funnel events.
                 </p>

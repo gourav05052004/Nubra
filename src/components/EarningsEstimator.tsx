@@ -17,7 +17,7 @@ export function EarningsEstimator({
   initialSymbol,
 }: EarningsEstimatorProps) {
   const eligibleHoldings = useMemo(
-    () => holdings.filter((h) => h.eligible && h.totalQty - h.pledgedQty > 0),
+    () => holdings.filter((h) => h.eligible && h.availableQty > 0),
     [holdings]
   );
 
@@ -28,27 +28,31 @@ export function EarningsEstimator({
   );
   const [tenureMonths, setTenureMonths] = useState<1 | 2 | 3>(3);
 
-  const tenure =
+  const series =
     TENURE_OPTIONS.find((t) => t.months === tenureMonths) ?? TENURE_OPTIONS[2];
 
-  const { lowTotal, highTotal, shareCount, timestamp, targetSymbol } =
-    useMemo(() => {
+  const {
+    lowTotal,
+    highTotal,
+    shareCount,
+    timestamp,
+    targetSymbol,
+    feePerShareLabel,
+  } = useMemo(() => {
       if (selectedSymbol === "ALL") {
         let low = 0;
         let high = 0;
         let shares = 0;
         let ts = "";
         for (const h of eligibleHoldings) {
-          const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
           const est = estimateEarnings(
-            freeQty,
-            h.price,
-            h.feeBandPct,
-            tenure.days
+            h.availableQty,
+            h.feePerShareBand,
+            series.feeScale
           );
           low += est.low;
           high += est.high;
-          shares += freeQty;
+          shares += h.availableQty;
           ts = est.timestamp;
         }
         return {
@@ -57,6 +61,7 @@ export function EarningsEstimator({
           shareCount: shares,
           timestamp: ts || "As of today",
           targetSymbol: eligibleHoldings[0]?.symbol ?? "RELIANCE",
+          feePerShareLabel: "Varies by stock (₹/share)",
         };
       }
 
@@ -70,32 +75,45 @@ export function EarningsEstimator({
           shareCount: 0,
           timestamp: "As of today",
           targetSymbol: "RELIANCE",
+          feePerShareLabel: "—",
         };
       }
-      const freeQty = Math.max(0, chosen.totalQty - chosen.pledgedQty);
       const est = estimateEarnings(
-        freeQty,
-        chosen.price,
-        chosen.feeBandPct,
-        tenure.days
+        chosen.availableQty,
+        chosen.feePerShareBand,
+        series.feeScale
+      );
+      const lowPs = Math.max(
+        1,
+        Math.round(chosen.feePerShareBand[0] * series.feeScale)
+      );
+      const highPs = Math.max(
+        lowPs + 1,
+        Math.round(chosen.feePerShareBand[1] * series.feeScale)
       );
       return {
         lowTotal: est.low,
         highTotal: est.high,
-        shareCount: freeQty,
+        shareCount: chosen.availableQty,
         timestamp: est.timestamp,
         targetSymbol: chosen.symbol,
+        feePerShareLabel: `${formatINR(lowPs)}–${formatINR(highPs)}/share`,
       };
-    }, [eligibleHoldings, selectedSymbol, tenure.days]);
+    }, [eligibleHoldings, selectedSymbol, series.feeScale]);
 
   const handleSelectStock = (val: string) => {
     setSelectedSymbol(val);
-    track("slbm_estimator_used", { symbol: val, tenureMonths });
+    track("slbm_estimator_used", { symbol: val, seriesCode: series.code });
   };
 
   const handleSelectTenure = (months: 1 | 2 | 3) => {
     setTenureMonths(months);
-    track("slbm_estimator_used", { symbol: selectedSymbol, tenureMonths: months });
+    const nextSeries =
+      TENURE_OPTIONS.find((t) => t.months === months) ?? TENURE_OPTIONS[2];
+    track("slbm_estimator_used", {
+      symbol: selectedSymbol,
+      seriesCode: nextSeries.code,
+    });
   };
 
   return (
@@ -124,43 +142,40 @@ export function EarningsEstimator({
           <option value="ALL">
             All eligible shares ({eligibleHoldings.length} stocks)
           </option>
-          {eligibleHoldings.map((h) => {
-            const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
-            return (
-              <option key={h.symbol} value={h.symbol}>
-                {h.symbol} — {freeQty} free shares ({formatINR(h.price)})
-              </option>
-            );
-          })}
+          {eligibleHoldings.map((h) => (
+            <option key={h.symbol} value={h.symbol}>
+              {h.symbol} — {h.availableQty} available ({formatINR(h.price)})
+            </option>
+          ))}
         </select>
       </div>
 
-      {/* Tenure segmented control */}
+      {/* Fixed monthly contract series segmented control */}
       <div className="mb-6">
         <div className="text-small font-medium text-text mb-2">
-          Lending tenure
+          SLBS contract series
         </div>
         <div
           className="grid grid-cols-3 divide-x-2 divide-text border-2 border-text bg-ground shadow-[3px_3px_0_0_#04080F]"
           role="group"
-          aria-label="Select lending tenure"
+          aria-label="Select lending contract series"
         >
           {TENURE_OPTIONS.map((opt) => {
             const selected = opt.months === tenureMonths;
             return (
               <button
-                key={opt.months}
+                key={opt.code}
                 type="button"
                 onClick={() => handleSelectTenure(opt.months)}
                 aria-pressed={selected}
-                className={`min-h-[64px] h-full px-2 sm:px-3 py-2.5 text-left flex flex-col justify-between transition-colors ${
+                className={`min-h-[68px] h-full px-2 sm:px-3 py-2.5 text-left flex flex-col justify-between transition-colors ${
                   selected
                     ? "bg-ground-alt font-medium"
                     : "hover:bg-surface/70"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
-                  <span className="font-mono text-sm font-medium text-text">
+                  <span className="font-mono text-small font-medium text-text">
                     {opt.label}
                   </span>
                   {selected && (
@@ -173,7 +188,7 @@ export function EarningsEstimator({
                   </span>
                 ) : (
                   <span className="text-[13px] font-mono text-text-3 mt-1">
-                    {opt.days} days
+                    Exp {opt.reverseLegDate}
                   </span>
                 )}
               </button>
@@ -182,26 +197,69 @@ export function EarningsEstimator({
         </div>
       </div>
 
-      {/* Result box */}
-      <div className="bg-ground p-5 mb-5 border-2 border-text shadow-[3px_3px_0_0_#04080F]">
-        <div className="text-small text-text-3 mb-1">
-          Estimated earnings ({shareCount} free shares · {tenure.label})
+      {/* Result box — clear gross vs charges vs net breakdown */}
+      <div className="bg-ground p-5 mb-5 ledger-card-strong space-y-3">
+        <div>
+          <div className="text-small text-text-2 mb-1">
+            Illustrative gross lending earnings
+          </div>
+          <div className="text-figure text-text">
+            <AnimatedINRRange low={lowTotal} high={highTotal} />
+          </div>
         </div>
-        <div className="text-figure text-text mb-2">
-          <AnimatedINRRange low={lowTotal} high={highTotal} />
+
+        <div className="border-t border-hairline pt-3 space-y-1.5 text-small">
+          <div className="flex justify-between gap-2">
+            <span className="text-text-3">Selected stock</span>
+            <span className="font-mono font-medium text-text">
+              {selectedSymbol === "ALL"
+                ? `All eligible (${eligibleHoldings.length} stocks)`
+                : selectedSymbol}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-text-3">Available quantity</span>
+            <span className="font-mono font-medium text-text">
+              {shareCount} shares
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-text-3">Contract series</span>
+            <span className="font-mono font-medium text-text">
+              {series.code} (Rev. {series.reverseLegDate})
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-text-3">Lending fee (per share)</span>
+            <span className="font-mono font-medium text-text">
+              {feePerShareLabel}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-text-3">Est. charges</span>
+            <span className="font-mono text-text-2">
+              Not calculated in this prototype
+            </span>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-small text-text-3">
-          <span>Estimate, not guaranteed</span>
-          <span>{timestamp}</span>
+
+        <div className="border-t border-hairline pt-2.5 text-[13px] text-text-2 leading-snug">
+          <strong>Net payout note:</strong> Final payout equals gross fee minus
+          applicable brokerage, exchange, DP &amp; GST charges (subject to
+          confirmation). Illustrative estimate, not guaranteed.
+        </div>
+        <div className="text-[12px] font-mono text-text-3 text-right">
+          {timestamp}
         </div>
       </div>
 
       <Link
-        to={`/slbm/lend/${targetSymbol}`}
+        to={`/slbm/lend/${targetSymbol}?series=${series.code}`}
         onClick={() =>
           track("slbm_lend_tapped", {
             symbol: targetSymbol,
             source: "estimator",
+            seriesCode: series.code,
           })
         }
         className="btn-primary w-full"

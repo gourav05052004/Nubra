@@ -69,16 +69,16 @@ export function DemoControls() {
 
   if (!demoOpen) {
     return (
-      <div className="fixed bottom-4 right-4 z-50">
+      <div className="fixed bottom-3 right-3 z-50">
         <button
           type="button"
           onClick={() => setDemoOpen(true)}
-          className="min-h-[44px] px-3.5 py-2 bg-ground-inverse text-text-inverse border-2 border-ground-alt shadow-[4px_4px_0_0_#507DBC] font-mono text-small font-semibold flex items-center gap-2 hover:bg-accent hover:text-ground-inverse hover:border-text transition-colors"
+          className="min-h-[44px] px-3 py-1.5 bg-ground text-text border-2 border-hairline shadow-[2px_2px_0_0_#04080F] font-mono text-[13px] font-medium flex items-center gap-2 hover:bg-surface hover:border-text transition-colors"
         >
-          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+          <SlidersHorizontal className="w-4 h-4 text-text-2" aria-hidden="true" />
           <span>Demo controls</span>
           {events.length > 0 && (
-            <span className="px-1.5 py-0.5 bg-ground-alt text-ground-inverse border border-text text-[13px] font-bold">
+            <span className="px-1.5 py-0.5 bg-surface text-text border border-hairline text-[12px] font-semibold">
               {events.length}
             </span>
           )}
@@ -226,45 +226,63 @@ export function DemoControls() {
         ) : (
           <div className="p-4 overflow-y-auto flex-1 space-y-3">
             {/* Live Funnel & Guardrail snapshot tied to the PM metrics spec */}
-            <div className="bg-surface p-3 border border-hairline space-y-2">
+            <div className="bg-surface p-3 border-2 border-text space-y-2">
               <div className="text-[13px] font-mono uppercase tracking-wider text-text-3">
                 Live funnel &amp; guardrails
               </div>
               <div className="grid grid-cols-2 gap-2 text-[13px] font-mono">
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
                   <span className="text-text-2">Landing</span>
                   <span className="font-medium text-text">
                     {events.filter((e) => e.name === "slbm_landing_viewed").length}
                   </span>
                 </div>
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
                   <span className="text-text-2">Ticket</span>
                   <span className="font-medium text-text">
                     {events.filter((e) => e.name === "slbm_ticket_opened").length}
                   </span>
                 </div>
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
-                  <span className="text-text-2">Placed</span>
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
+                  <span className="text-text-2">Placed (1st/Rep)</span>
                   <span className="font-medium text-text">
-                    {events.filter((e) => e.name === "slbm_order_placed").length}
+                    {events.filter((e) => e.name === "slbm_order_placed" && e.props?.lenderType === "first_time").length}
+                    /
+                    {events.filter((e) => e.name === "slbm_order_placed" && e.props?.lenderType === "repeat").length}
                   </span>
                 </div>
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
-                  <span className="text-text-2">Matched</span>
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
+                  <span className="text-text-2">1st-leg settled</span>
                   <span className="font-medium text-text">
-                    {events.filter((e) => e.name === "slbm_order_matched").length}
+                    {events.filter((e) => e.name === "slbm_first_leg_settled").length}
                   </span>
                 </div>
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
-                  <span className="text-text-2">G1 Recalls</span>
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
+                  <span className="text-text-2">Recalls / Settled</span>
                   <span className="font-medium text-text">
                     {events.filter((e) => e.name === "slbm_recall_requested").length}
+                    /
+                    {events.filter((e) => e.name === "slbm_recall_settled").length}
                   </span>
                 </div>
-                <div className="bg-ground px-2 py-1.5 border border-hairline flex justify-between">
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
+                  <span className="text-text-2">G1 Complaints</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_complaint_flagged").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
                   <span className="text-text-2">G2 Rejects</span>
                   <span className="font-medium text-text">
                     {events.filter((e) => e.name === "slbm_order_rejected").length}
+                  </span>
+                </div>
+                <div className="bg-ground px-2 py-1.5 border border-text flex justify-between">
+                  <span className="text-text-2">Dup/Bal Guard</span>
+                  <span className="font-medium text-text">
+                    {events.filter((e) => e.name === "slbm_duplicate_blocked").length}
+                    /
+                    {events.filter((e) => e.name === "slbm_balance_inconsistency").length}
                   </span>
                 </div>
               </div>

@@ -129,7 +129,7 @@ test.describe("C2, C3, C4: Invariants, Accessibility, Contrast & Visual Screens"
       // Place order -> Pending -> Matched -> Active + Status screenshots
       await page.getByRole("checkbox").click({ force: true });
       await page.getByRole("button", { name: /Place lending order/i }).click();
-      await expect(page.getByText(/Order is live in the SLBM book/i)).toBeVisible({
+      await expect(page.getByText(/Order is live in the SLBS book/i)).toBeVisible({
         timeout: 4000,
       });
       await assertGlobalInvariants(page, `${vp.name}:order-pending`);

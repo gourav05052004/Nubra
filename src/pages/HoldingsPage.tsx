@@ -5,7 +5,6 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { MiniSparkline } from "@/components/Charts";
 import { AnimatedINR, AnimatedINRRange } from "@/components/AnimatedINR";
-import { IllustrativeTag } from "@/components/IllustrativeTag";
 import { useSlbmStore } from "@/state/store";
 import { estimateEarnings } from "@/lib/estimate";
 import { formatINR } from "@/lib/format";
@@ -38,9 +37,8 @@ export function HoldingsPage() {
       portfolioValue += h.totalQty * h.price;
       idleSum += h.idleDays;
       if (h.eligible) {
-        const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
-        lendableValue += freeQty * h.price;
-        const est = estimateEarnings(freeQty, h.price, h.feeBandPct, 90);
+        lendableValue += h.availableQty * h.price;
+        const est = estimateEarnings(h.availableQty, h.feePerShareBand, 1);
         estLow += est.low;
         estHigh += est.high;
       }
@@ -69,20 +67,10 @@ export function HoldingsPage() {
       if (sortBy === "idle") return b.idleDays - a.idleDays;
       if (sortBy === "value") return b.totalQty * b.price - a.totalQty * a.price;
       const aEst = a.eligible
-        ? estimateEarnings(
-            Math.max(0, a.totalQty - a.pledgedQty),
-            a.price,
-            a.feeBandPct,
-            90
-          ).mid
+        ? estimateEarnings(a.availableQty, a.feePerShareBand, 1).mid
         : -1;
       const bEst = b.eligible
-        ? estimateEarnings(
-            Math.max(0, b.totalQty - b.pledgedQty),
-            b.price,
-            b.feeBandPct,
-            90
-          ).mid
+        ? estimateEarnings(b.availableQty, b.feePerShareBand, 1).mid
         : -1;
       return bEst - aEst;
     });
@@ -103,19 +91,19 @@ export function HoldingsPage() {
 
         {/* Summary strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface brutal-card p-5">
+          <div className="bg-surface ledger-card-strong p-5">
             <div className="text-small text-text-3 mb-1">Portfolio value</div>
             <div className="text-h2 font-mono">
               <AnimatedINR value={summary.portfolioValue} />
             </div>
           </div>
-          <div className="bg-surface brutal-card p-5">
+          <div className="bg-surface ledger-card-strong p-5">
             <div className="text-small text-text-3 mb-1">Lendable value</div>
             <div className="text-h2 font-mono">
               <AnimatedINR value={summary.lendableValue} />
             </div>
           </div>
-          <div className="bg-ground-alt brutal-card p-5">
+          <div className="bg-ground-alt brutal-card-sm p-5">
             <div className="text-small text-text-3 mb-1">
               Est. 3-month potential
             </div>
@@ -123,26 +111,41 @@ export function HoldingsPage() {
               <AnimatedINRRange low={summary.estLow} high={summary.estHigh} />
             </div>
           </div>
-          <div className="bg-surface brutal-card p-5">
+          <div className="bg-surface ledger-card-strong p-5">
             <div className="text-small text-text-3 mb-1">Idle-days average</div>
             <div className="text-h2 font-mono">{summary.avgIdleDays} days</div>
           </div>
         </div>
 
-        {/* Inverse-ground banner */}
+        {/* Inverse-ground banner — context-accurate across filter modes */}
         <div className="bg-ground-inverse text-text-inverse brutal-card-lg-inverse p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="text-small font-mono text-text-inverse/75 mb-1">
-              SLBM · Idle shares opportunity
+            <div className="text-small font-mono text-text-inverse/80 mb-1">
+              {filter === "ineligible"
+                ? "SLBM · Eligible portfolio summary"
+                : "SLBM · Idle shares opportunity"}
             </div>
             <div className="font-display font-semibold text-xl sm:text-2xl text-text-inverse">
-              <span className="font-mono">
-                <AnimatedINRRange low={summary.estLow} high={summary.estHigh} />
-              </span>{" "}
-              waiting in idle shares over 3 months
+              {filter === "ineligible" ? (
+                <>
+                  Potential estimate across your eligible holdings:{" "}
+                  <span className="font-mono">
+                    <AnimatedINRRange low={summary.estLow} high={summary.estHigh} />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-mono">
+                    <AnimatedINRRange low={summary.estLow} high={summary.estHigh} />
+                  </span>{" "}
+                  potential across your eligible holdings (3 months)
+                </>
+              )}
             </div>
-            <div className="text-small font-mono text-text-inverse/75 mt-1">
-              Estimate, not guaranteed · Your shares stay yours
+            <div className="text-small text-text-inverse/80 mt-1">
+              {filter === "ineligible"
+                ? "Filtered stocks below are not eligible for SLBM lending. Switch to Eligible to see lendable shares."
+                : "Illustrative gross estimate before charges (not guaranteed) · Your shares stay yours"}
             </div>
           </div>
           <Link
@@ -220,51 +223,68 @@ export function HoldingsPage() {
         {/* Holdings rows */}
         <div className="space-y-4">
           {visibleHoldings.map((h) => {
-            const freeQty = Math.max(0, h.totalQty - h.pledgedQty);
             const est = h.eligible
-              ? estimateEarnings(freeQty, h.price, h.feeBandPct, 90)
+              ? estimateEarnings(h.availableQty, h.feePerShareBand, 1)
               : null;
             const showReason = expandedIneligible === h.symbol;
             const idlePct = Math.round((h.idleDays / maxIdleDays) * 100);
 
             return (
-              <div key={h.symbol} className="bg-surface brutal-card row-lift p-6">
+              <div key={h.symbol} className="bg-surface brutal-card-sm row-lift p-6">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   {/* Left: Stock identity, sparkline, quantities & idle bar */}
-                  <div className="space-y-2 flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-3">
+                  <div className="space-y-2.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <Link
                         to={`/stock/${h.symbol.toLowerCase()}`}
-                        className="text-h2 text-text hover:underline"
+                        className="text-h2 font-mono text-text hover:underline"
                       >
                         {h.symbol}
                       </Link>
-                      <span className="text-small text-text-3">{h.name}</span>
+                      <span className="text-small text-text-2">{h.name}</span>
                       <MiniSparkline series={h.priceSeries} symbol={h.symbol} />
-                      {h.eligible && (
-                        <span className="text-[13px] font-mono px-2 py-0.5 bg-ground-alt border-2 border-text text-text font-medium">
-                          {h.demandLabel}
-                        </span>
-                      )}
+                      <span
+                        className={`text-[12px] font-mono px-2 py-0.5 border font-semibold ${
+                          h.eligible
+                            ? "bg-ground-alt border-text text-text"
+                            : "bg-ground border-hairline text-text-3"
+                        }`}
+                      >
+                        {h.eligible ? h.demandLabel : "Ineligible"}
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-small text-text-2 font-mono">
-                      <span>
-                        Qty: <strong>{h.totalQty}</strong>
-                        {h.pledgedQty > 0 && (
-                          <span className="text-text-3">
-                            {" "}
-                            ({h.pledgedQty} pledged · {freeQty} free)
-                          </span>
-                        )}
+                    <div className="flex flex-wrap items-center gap-2 text-[13px] font-mono">
+                      <span className="px-2 py-0.5 bg-ground border border-hairline text-text">
+                        Total: <strong>{h.totalQty}</strong>
                       </span>
-                      <span>LTP: {formatINR(h.price)}</span>
-                      {h.lotSize > 1 && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span>Lot size: {h.lotSize}</span>
-                          <IllustrativeTag />
+                      <span
+                        className={`px-2 py-0.5 border ${
+                          h.eligible && h.availableQty > 0
+                            ? "bg-ground-alt border-text text-text font-semibold"
+                            : "bg-ground border-hairline text-text-3"
+                        }`}
+                      >
+                        Available: {h.availableQty}
+                      </span>
+                      {h.pledgedQty > 0 && (
+                        <span className="px-2 py-0.5 bg-status-warn-tint border border-status-warn text-status-warn font-medium">
+                          Pledged: {h.pledgedQty}
                         </span>
                       )}
+                      {h.reservedQty > 0 && (
+                        <span className="px-2 py-0.5 bg-accent/25 border border-text text-text font-medium">
+                          Reserved: {h.reservedQty}
+                        </span>
+                      )}
+                      {h.lentQty > 0 && (
+                        <span className="px-2 py-0.5 bg-status-ok-tint border border-status-ok text-status-ok font-medium">
+                          Lent: {h.lentQty}
+                        </span>
+                      )}
+                      <span className="text-text-2 ml-1">
+                        LTP: {formatINR(h.price)}
+                      </span>
                     </div>
 
                     {/* Idle for N days bar */}
@@ -283,11 +303,11 @@ export function HoldingsPage() {
 
                   {/* Right: Eligibility chip or Not eligible */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-                    {h.eligible && est ? (
+                    {h.eligible && est && h.availableQty > 0 ? (
                       <>
                         <div className="text-left sm:text-right">
                           <div className="text-small text-text-3">
-                            Est. 3m lending fee
+                            Est. gross fee
                           </div>
                           <div className="font-mono font-medium text-base">
                             {est.formattedRange}
@@ -309,6 +329,13 @@ export function HoldingsPage() {
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </>
+                    ) : h.eligible ? (
+                      <Link
+                        to="/slbm/my-lending"
+                        className="btn-secondary text-small px-4 py-2"
+                      >
+                        All available shares lent/reserved
+                      </Link>
                     ) : (
                       <button
                         type="button"

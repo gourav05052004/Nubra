@@ -49,9 +49,8 @@ export function StockPage() {
     );
   }
 
-  const freeQty = Math.max(0, holding.totalQty - holding.pledgedQty);
   const est = holding.eligible
-    ? estimateEarnings(freeQty, holding.price, holding.feeBandPct, 90)
+    ? estimateEarnings(holding.availableQty, holding.feePerShareBand, 1)
     : null;
 
   return (
@@ -112,9 +111,9 @@ export function StockPage() {
                 </div>
               </div>
               <div className="bg-ground-alt p-4 border-2 border-text">
-                <div className="text-text-3 mb-1">Free (unpledged)</div>
+                <div className="text-text-3 mb-1">Available to lend</div>
                 <div className="font-mono font-medium text-lg">
-                  {freeQty} shares
+                  {holding.availableQty} shares
                 </div>
               </div>
               <div className="bg-ground p-4 border-2 border-text">
@@ -124,9 +123,9 @@ export function StockPage() {
                 </div>
               </div>
               <div className="bg-ground p-4 border-2 border-text">
-                <div className="text-text-3 mb-1">Current value</div>
+                <div className="text-text-3 mb-1">Reserved / Lent</div>
                 <div className="font-mono font-medium text-lg">
-                  {formatINR(holding.totalQty * holding.price)}
+                  {holding.reservedQty} / {holding.lentQty}
                 </div>
               </div>
             </div>
@@ -180,8 +179,9 @@ export function StockPage() {
                   </span>
                 </h2>
                 <p className="text-small text-text-inverse/80 font-mono">
-                  Estimated for 3 months on {freeQty} free shares (estimate, not
-                  guaranteed · {est.timestamp}). Shares stay yours.
+                  Estimated gross fee for Mar 2027 series on{" "}
+                  {holding.availableQty} available shares (before charges ·{" "}
+                  {est.timestamp}). Shares stay yours.
                 </p>
               </div>
               <div className="shrink-0 flex flex-wrap gap-3">
@@ -198,18 +198,20 @@ export function StockPage() {
                   <span>Explore SLBM</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
-                <Link
-                  to={`/slbm/lend/${holding.symbol}`}
-                  onClick={() =>
-                    track("slbm_lend_tapped", {
-                      symbol: holding.symbol,
-                      source: "stock_banner_direct",
-                    })
-                  }
-                  className="btn-inverse-outline w-full md:w-auto"
-                >
-                  Lend {freeQty} shares
-                </Link>
+                {holding.availableQty > 0 && (
+                  <Link
+                    to={`/slbm/lend/${holding.symbol}`}
+                    onClick={() =>
+                      track("slbm_lend_tapped", {
+                        symbol: holding.symbol,
+                        source: "stock_banner_direct",
+                      })
+                    }
+                    className="btn-inverse-outline w-full md:w-auto"
+                  >
+                    Lend {holding.availableQty} shares
+                  </Link>
+                )}
               </div>
             </div>
           </div>
