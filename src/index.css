@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ground: #f4f1ea;
+  --ground-alt: #b9dbfd;
+  --ground-inverse: #141314;
+  --surface: #ebe8e2;
+  --hairline: #d5d2cc;
+
+  --text: #000000;
+  --text-2: #323232;
+  --text-3: #4c4c4c;
+  --text-inverse: #fcfcfd;
+
+  --accent: #0068ad;
+  --action: #0f0f0e;
+  --action-label: #fcfcfd;
+
+  /* added for the SLBM journey */
+  --status-error: #a61b1b;
+  --status-error-tint: #f1dcd6;
+  --status-warn: #7a4a00;
+  --status-warn-tint: #efe2c4;
+  --status-ok: #1f6b3a;
+  --status-ok-tint: #d9e8dc;
+
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Mono", ui-monospace, monospace;
+
+  --fs-body: 16px;
+  --fs-display: 112px;
+  --margin: 24px;
+  --radius: 0;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --fs-display: 84px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--text-inverse);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.inverse-focus :focus-visible,
+.bg-ground-inverse :focus-visible {
+  outline: 2px solid var(--text-inverse);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* Custom scrollbar per DESIGN.md §8 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+::-webkit-scrollbar-thumb {
+  background: #4c4c4c;
+}
+
+/* Display & In-app type utilities */
+.text-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: 0.98;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.text-h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 500;
+}
+
+.text-h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.text-figure {
+  font-family: var(--font-body);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.container-page {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--margin);
+  padding-right: var(--margin);
+}
+
+.band-pad {
+  padding-top: 64px;
+  padding-bottom: 43px;
+}
+
+@media (max-width: 480px) {
+  .band-pad {
+    padding-top: 43px;
+    padding-bottom: 32px;
+  }
+}
+
+/* Square UI button primitives */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 24px;
+  background: var(--action);
+  color: var(--action-label);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  border: 1px solid var(--action);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--ground);
+  color: var(--text);
+}
+.btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--surface);
+  color: var(--text);
+}
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  background: #8a8884;
+  border-color: #8a8884;
+  color: #f4f1ea;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 24px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  border: 1px solid var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--surface);
+}
+.btn-secondary:disabled,
+.btn-secondary[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-inverse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 24px;
+  background: var(--text-inverse);
+  color: var(--ground-inverse);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  border: 1px solid var(--text-inverse);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-inverse:hover {
+  background: #e2e0da;
+}
+
+.btn-inverse-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 24px;
+  background: transparent;
+  color: var(--text-inverse);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  border: 1px solid var(--text-inverse);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-inverse-outline:hover {
+  background: rgba(252, 252, 253, 0.1);
+}
+
+/* Ledger-grid texture (4% opacity) for hero & process bands only */
+.ledger-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Tonal lift for interactive rows (no shadow) */
+.row-lift {
+  transition: background-color 120ms ease;
+}
+.row-lift:hover {
+  background-color: #e2dfd7;
+}
+
+/* Lucide icon global defaults: 1.5 stroke, square caps & miter joins */
+svg.lucide {
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Square range slider */
+input[type="range"].square-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: rgba(252, 252, 253, 0.25);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].square-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--text-inverse);
+  border: 2px solid var(--ground-inverse);
+  cursor: pointer;
+}
+input[type="range"].square-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: var(--text-inverse);
+  border: 2px solid var(--ground-inverse);
+  cursor: pointer;
+}
+
+/* Subtle pulse for live order searching indicator */
+@keyframes square-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.animate-square-pulse {
+  animation: square-pulse 1.4s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
