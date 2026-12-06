@@ -125,16 +125,16 @@ export function StatusTimeline({
                 initial={reduceMotion ? false : { scale: 0.92 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: reduceMotion ? 0 : 0.15 }}
-                className={`w-7 h-7 flex items-center justify-center shrink-0 ${
+                className={`w-7 h-7 flex items-center justify-center shrink-0 border-2 ${
                   state === "done"
-                    ? "bg-text text-text-inverse"
+                    ? "bg-accent border-text text-text"
                     : state === "current"
-                    ? "bg-surface border-2 border-text text-text"
+                    ? "bg-ground-alt border-text text-text"
                     : state === "error"
-                    ? "bg-status-error-tint border-2 border-status-error text-status-error"
+                    ? "bg-status-error-tint border-status-error text-status-error"
                     : state === "warn"
-                    ? "bg-status-warn-tint border-2 border-status-warn text-status-warn"
-                    : "bg-surface border border-hairline text-text-3"
+                    ? "bg-status-warn-tint border-status-warn text-status-warn"
+                    : "bg-ground border-hairline text-text-3"
                 }`}
               >
                 {state === "done" && <Check className="w-4 h-4" aria-hidden="true" />}

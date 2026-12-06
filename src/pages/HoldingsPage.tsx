@@ -103,19 +103,19 @@ export function HoldingsPage() {
 
         {/* Summary strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface p-5">
+          <div className="bg-surface brutal-card p-5">
             <div className="text-small text-text-3 mb-1">Portfolio value</div>
             <div className="text-h2 font-mono">
               <AnimatedINR value={summary.portfolioValue} />
             </div>
           </div>
-          <div className="bg-surface p-5">
+          <div className="bg-surface brutal-card p-5">
             <div className="text-small text-text-3 mb-1">Lendable value</div>
             <div className="text-h2 font-mono">
               <AnimatedINR value={summary.lendableValue} />
             </div>
           </div>
-          <div className="bg-surface p-5">
+          <div className="bg-ground-alt brutal-card p-5">
             <div className="text-small text-text-3 mb-1">
               Est. 3-month potential
             </div>
@@ -123,14 +123,14 @@ export function HoldingsPage() {
               <AnimatedINRRange low={summary.estLow} high={summary.estHigh} />
             </div>
           </div>
-          <div className="bg-surface p-5">
+          <div className="bg-surface brutal-card p-5">
             <div className="text-small text-text-3 mb-1">Idle-days average</div>
             <div className="text-h2 font-mono">{summary.avgIdleDays} days</div>
           </div>
         </div>
 
         {/* Inverse-ground banner */}
-        <div className="bg-ground-inverse text-text-inverse p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-ground-inverse text-text-inverse brutal-card-lg-inverse p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="text-small font-mono text-text-inverse/75 mb-1">
               SLBM · Idle shares opportunity
@@ -184,10 +184,10 @@ export function HoldingsPage() {
                   type="button"
                   onClick={() => setFilter(chip.key)}
                   aria-pressed={active}
-                  className={`min-h-[44px] px-4 py-2 font-mono text-small border ${
+                  className={`min-h-[44px] px-4 py-2 font-mono text-small border-2 ${
                     active
-                      ? "bg-text text-text-inverse border-text font-medium"
-                      : "bg-surface text-text border-hairline hover:border-text"
+                      ? "bg-accent text-text border-text font-semibold shadow-[3px_3px_0_0_#04080F]"
+                      : "bg-surface text-text border-text hover:bg-ground-alt"
                   }`}
                 >
                   {chip.label}
@@ -207,7 +207,7 @@ export function HoldingsPage() {
               id="holdings-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortMode)}
-              className="min-h-[44px] px-3 bg-surface border border-hairline font-mono text-small text-text"
+              className="min-h-[44px] px-3 bg-surface border-2 border-text shadow-[3px_3px_0_0_#04080F] font-mono text-small text-text"
             >
               <option value="earnings">Est. earnings</option>
               <option value="value">Holding value</option>
@@ -228,7 +228,7 @@ export function HoldingsPage() {
             const idlePct = Math.round((h.idleDays / maxIdleDays) * 100);
 
             return (
-              <div key={h.symbol} className="bg-surface row-lift p-6">
+              <div key={h.symbol} className="bg-surface brutal-card row-lift p-6">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   {/* Left: Stock identity, sparkline, quantities & idle bar */}
                   <div className="space-y-2 flex-1 min-w-0">
@@ -242,7 +242,7 @@ export function HoldingsPage() {
                       <span className="text-small text-text-3">{h.name}</span>
                       <MiniSparkline series={h.priceSeries} symbol={h.symbol} />
                       {h.eligible && (
-                        <span className="text-[13px] font-mono px-2 py-0.5 bg-ground border border-hairline text-text-2">
+                        <span className="text-[13px] font-mono px-2 py-0.5 bg-ground-alt border-2 border-text text-text font-medium">
                           {h.demandLabel}
                         </span>
                       )}
@@ -269,9 +269,9 @@ export function HoldingsPage() {
 
                     {/* Idle for N days bar */}
                     <div className="flex items-center gap-3 max-w-sm">
-                      <div className="flex-1 h-2 bg-ground border border-hairline">
+                      <div className="flex-1 h-2.5 bg-ground border-2 border-text">
                         <div
-                          className="h-full bg-text-3"
+                          className="h-full bg-accent"
                           style={{ width: `${idlePct}%` }}
                         />
                       </div>
@@ -303,7 +303,7 @@ export function HoldingsPage() {
                             });
                             navigate(`/slbm?stock=${h.symbol}`);
                           }}
-                          className="min-h-[44px] px-4 py-2 bg-ground border border-text font-mono text-small font-medium text-text inline-flex items-center justify-center gap-2 hover:bg-text hover:text-text-inverse transition-colors"
+                          className="btn-primary text-small px-4 py-2"
                         >
                           <span>Earn on idle shares</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function HoldingsPage() {
                           )
                         }
                         aria-expanded={showReason}
-                        className="min-h-[44px] px-4 py-2 bg-ground border border-hairline font-mono text-small text-text-3 inline-flex items-center justify-center gap-2 hover:text-text"
+                        className="btn-secondary text-small px-4 py-2"
                       >
                         <Info className="w-4 h-4" aria-hidden="true" />
                         <span>Not eligible</span>

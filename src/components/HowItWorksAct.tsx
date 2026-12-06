@@ -64,13 +64,13 @@ export function HowItWorksAct() {
         {reduceMotion ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {STEPS.map((step) => (
-              <div key={step.num} className="bg-ground border border-text p-6">
-                <div className="font-display font-medium text-[56px] leading-none text-text mb-3">
+              <div key={step.num} className="bg-ground brutal-card p-6">
+                <div className="font-display font-bold text-[56px] leading-none text-text mb-3">
                   {step.num}
                 </div>
                 <h3 className="text-h2 mb-2">{step.title}</h3>
                 <p className="text-base text-text-2 mb-4">{step.body}</p>
-                <div className="bg-surface px-3 py-2 border border-hairline font-mono text-small text-text">
+                <div className="bg-surface px-3 py-2 border-2 border-text font-mono text-small text-text font-medium">
                   {step.flowLabel}
                 </div>
               </div>
@@ -79,12 +79,12 @@ export function HowItWorksAct() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Sticky SVG 3-node settlement diagram */}
-            <div className="lg:col-span-7 lg:sticky lg:top-24 bg-ground border border-text p-6">
+            <div className="lg:col-span-7 lg:sticky lg:top-24 bg-ground brutal-card-lg p-6">
               <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="text-small font-mono uppercase tracking-wider text-text-3">
+                <span className="text-small font-mono uppercase tracking-wider text-text-3 font-medium">
                   Settlement flow · Step {STEPS[activeStep].num} of 03
                 </span>
-                <span className="text-small font-mono px-2 py-0.5 bg-surface border border-text">
+                <span className="text-small font-mono px-2.5 py-0.5 bg-accent border-2 border-text text-text font-medium">
                   {STEPS[activeStep].flowLabel}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export function HowItWorksAct() {
                   y1="95"
                   x2="248"
                   y2="95"
-                  stroke={activeStep === 0 ? "#000000" : "#4c4c4c"}
+                  stroke={activeStep === 0 ? "#04080F" : "#1E2D45"}
                   strokeWidth={activeStep === 0 ? "3" : "1.5"}
                 />
                 {/* Clearing Corp -> Borrower */}
@@ -117,27 +117,27 @@ export function HowItWorksAct() {
                   y1="95"
                   x2="472"
                   y2="95"
-                  stroke={activeStep === 1 ? "#000000" : "#4c4c4c"}
+                  stroke={activeStep === 1 ? "#04080F" : "#1E2D45"}
                   strokeWidth={activeStep === 1 ? "3" : "1.5"}
                 />
                 {/* Return fee path (bottom arc in square orthogonals) */}
                 <polyline
                   points="540,140 540,188 100,188 100,140"
                   fill="none"
-                  stroke={activeStep === 2 ? "#000000" : "#d5d2cc"}
+                  stroke={activeStep === 2 ? "#04080F" : "#5E7896"}
                   strokeWidth={activeStep === 2 ? "3" : "1.5"}
                   strokeDasharray={activeStep === 2 ? "none" : "5 4"}
                 />
 
                 {/* Animated square packet indicators */}
                 {activeStep === 0 && (
-                  <rect x="200" y="88" width="14" height="14" fill="#000000" />
+                  <rect x="200" y="88" width="14" height="14" fill="#507DBC" stroke="#04080F" strokeWidth="2" />
                 )}
                 {activeStep === 1 && (
-                  <rect x="426" y="88" width="14" height="14" fill="#000000" />
+                  <rect x="426" y="88" width="14" height="14" fill="#507DBC" stroke="#04080F" strokeWidth="2" />
                 )}
                 {activeStep === 2 && (
-                  <rect x="313" y="181" width="14" height="14" fill="#000000" />
+                  <rect x="313" y="181" width="14" height="14" fill="#507DBC" stroke="#04080F" strokeWidth="2" />
                 )}
 
                 {/* Node 1: You */}
@@ -146,17 +146,17 @@ export function HowItWorksAct() {
                   y="50"
                   width="140"
                   height="90"
-                  fill={activeStep === 0 || activeStep === 2 ? "#b9dbfd" : "#ebe8e2"}
-                  stroke="#000000"
-                  strokeWidth={activeStep === 0 || activeStep === 2 ? "2.5" : "1.5"}
+                  fill={activeStep === 0 || activeStep === 2 ? "#A1C6EA" : "#BBD1EA"}
+                  stroke="#04080F"
+                  strokeWidth={activeStep === 0 || activeStep === 2 ? "3" : "2"}
                 />
                 <text
                   x="98"
                   y="88"
                   textAnchor="middle"
-                  fill="#000000"
+                  fill="#04080F"
                   fontSize="15"
-                  fontWeight="600"
+                  fontWeight="700"
                   fontFamily="IBM Plex Sans, sans-serif"
                 >
                   You
@@ -165,7 +165,7 @@ export function HowItWorksAct() {
                   x="98"
                   y="110"
                   textAnchor="middle"
-                  fill="#323232"
+                  fill="#111B2B"
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -178,17 +178,17 @@ export function HowItWorksAct() {
                   y="50"
                   width="144"
                   height="90"
-                  fill={activeStep === 1 ? "#b9dbfd" : "#ebe8e2"}
-                  stroke="#000000"
-                  strokeWidth={activeStep === 1 ? "2.5" : "1.5"}
+                  fill={activeStep === 1 ? "#507DBC" : "#BBD1EA"}
+                  stroke="#04080F"
+                  strokeWidth={activeStep === 1 ? "3" : "2"}
                 />
                 <text
                   x="320"
                   y="84"
                   textAnchor="middle"
-                  fill="#000000"
+                  fill="#04080F"
                   fontSize="14"
-                  fontWeight="600"
+                  fontWeight="700"
                   fontFamily="IBM Plex Sans, sans-serif"
                 >
                   Clearing corp
@@ -197,7 +197,7 @@ export function HowItWorksAct() {
                   x="320"
                   y="104"
                   textAnchor="middle"
-                  fill="#323232"
+                  fill="#04080F"
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -207,7 +207,7 @@ export function HowItWorksAct() {
                   x="320"
                   y="122"
                   textAnchor="middle"
-                  fill="#323232"
+                  fill="#04080F"
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -220,17 +220,17 @@ export function HowItWorksAct() {
                   y="50"
                   width="140"
                   height="90"
-                  fill={activeStep === 1 ? "#b9dbfd" : "#ebe8e2"}
-                  stroke="#000000"
-                  strokeWidth={activeStep === 1 ? "2.5" : "1.5"}
+                  fill={activeStep === 1 ? "#A1C6EA" : "#BBD1EA"}
+                  stroke="#04080F"
+                  strokeWidth={activeStep === 1 ? "3" : "2"}
                 />
                 <text
                   x="542"
                   y="88"
                   textAnchor="middle"
-                  fill="#000000"
+                  fill="#04080F"
                   fontSize="15"
-                  fontWeight="600"
+                  fontWeight="700"
                   fontFamily="IBM Plex Sans, sans-serif"
                 >
                   Borrower
@@ -239,7 +239,7 @@ export function HowItWorksAct() {
                   x="542"
                   y="110"
                   textAnchor="middle"
-                  fill="#323232"
+                  fill="#111B2B"
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -251,7 +251,7 @@ export function HowItWorksAct() {
                   x="320"
                   y="212"
                   textAnchor="middle"
-                  fill="#000000"
+                  fill="#04080F"
                   fontSize="12"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -270,14 +270,18 @@ export function HowItWorksAct() {
                     type="button"
                     onClick={() => setActiveStep(idx)}
                     aria-pressed={isActive}
-                    className={`w-full text-left p-6 transition-colors min-h-[44px] ${
+                    className={`w-full text-left p-6 transition-all min-h-[44px] ${
                       isActive
-                        ? "bg-ground border-2 border-text"
-                        : "bg-surface border border-hairline hover:bg-ground"
+                        ? "bg-ground brutal-card"
+                        : "bg-surface border-2 border-text hover:bg-ground"
                     }`}
                   >
                     <div className="flex items-start gap-5">
-                      <span className="font-display font-medium text-[56px] leading-none text-text shrink-0">
+                      <span
+                        className={`font-display font-bold text-[52px] leading-none shrink-0 px-2 py-1 border-2 border-text ${
+                          isActive ? "bg-accent text-text" : "bg-ground text-text"
+                        }`}
+                      >
                         {step.num}
                       </span>
                       <div>

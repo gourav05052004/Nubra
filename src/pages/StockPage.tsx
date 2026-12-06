@@ -71,7 +71,7 @@ export function StockPage() {
 
         {/* Stock header + Square Price Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-surface p-6 space-y-4">
+          <div className="lg:col-span-7 bg-surface brutal-card p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <div className="text-small text-text-3 mb-1">NSE · Equity</div>
@@ -86,7 +86,7 @@ export function StockPage() {
               </div>
             </div>
 
-            <div className="bg-ground p-4 border border-hairline">
+            <div className="bg-ground p-4 border-2 border-text">
               <div className="flex items-center justify-between gap-2 mb-2 text-small text-text-3 font-mono">
                 <span>12-week price trend</span>
                 <IllustrativeTag />
@@ -99,31 +99,31 @@ export function StockPage() {
           </div>
 
           {/* Holding block */}
-          <div className="lg:col-span-5 bg-surface p-6 space-y-5">
+          <div className="lg:col-span-5 bg-surface brutal-card p-6 space-y-5">
             <div className="text-small uppercase tracking-wider text-text-3">
               Your holding
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-small">
-              <div className="bg-ground p-4 border border-hairline">
+              <div className="bg-ground p-4 border-2 border-text">
                 <div className="text-text-3 mb-1">Total held</div>
                 <div className="font-mono font-medium text-lg">
                   {holding.totalQty} shares
                 </div>
               </div>
-              <div className="bg-ground p-4 border border-hairline">
+              <div className="bg-ground-alt p-4 border-2 border-text">
                 <div className="text-text-3 mb-1">Free (unpledged)</div>
                 <div className="font-mono font-medium text-lg">
                   {freeQty} shares
                 </div>
               </div>
-              <div className="bg-ground p-4 border border-hairline">
+              <div className="bg-ground p-4 border-2 border-text">
                 <div className="text-text-3 mb-1">Pledged</div>
                 <div className="font-mono font-medium text-lg">
                   {holding.pledgedQty} shares
                 </div>
               </div>
-              <div className="bg-ground p-4 border border-hairline">
+              <div className="bg-ground p-4 border-2 border-text">
                 <div className="text-text-3 mb-1">Current value</div>
                 <div className="font-mono font-medium text-lg">
                   {formatINR(holding.totalQty * holding.price)}
@@ -131,7 +131,7 @@ export function StockPage() {
               </div>
             </div>
 
-            <div className="bg-ground p-4 border border-hairline flex items-center justify-between text-small font-mono">
+            <div className="bg-ground p-4 border-2 border-text flex items-center justify-between text-small font-mono">
               <span className="text-text-3">Idle in demat</span>
               <span className="font-medium text-text">
                 {holding.idleDays} days
@@ -166,7 +166,7 @@ export function StockPage() {
 
         {/* SLBM Inverse-ground module — only shown when eligible */}
         {holding.eligible && est ? (
-          <div className="bg-ground-inverse text-text-inverse p-6 sm:p-8">
+          <div className="bg-ground-inverse text-text-inverse brutal-card-lg-inverse p-6 sm:p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2 text-small uppercase tracking-wider text-text-inverse/75">
@@ -214,7 +214,7 @@ export function StockPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-surface p-6 flex items-start gap-3 border border-hairline">
+          <div className="bg-surface brutal-card p-6 flex items-start gap-3">
             <Info className="w-5 h-5 shrink-0 mt-0.5 text-text-3" aria-hidden="true" />
             <div>
               <div className="font-display font-semibold text-base">

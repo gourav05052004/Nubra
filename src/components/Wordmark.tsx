@@ -9,16 +9,16 @@ export function Wordmark({ inverse = false, size = "md" }: WordmarkProps) {
   const textSize = size === "sm" ? "text-lg" : "text-xl";
 
   return (
-    <span className="inline-flex items-center gap-2 font-display font-semibold tracking-tight select-none">
+    <span className="inline-flex items-center gap-2.5 font-display font-bold tracking-tight select-none">
       <span
-        className={`inline-flex items-center justify-center ${boxSize} ${
-          inverse ? "bg-text-inverse" : "bg-text"
+        className={`inline-flex items-center justify-center border-2 border-text ${boxSize} ${
+          inverse ? "bg-ground-alt" : "bg-accent shadow-[2px_2px_0_0_#04080F]"
         }`}
         aria-hidden="true"
       >
         <span
           className={`inline-block ${innerSize} ${
-            inverse ? "bg-ground-inverse" : "bg-ground-alt"
+            inverse ? "bg-ground-inverse" : "bg-ground-inverse"
           }`}
         />
       </span>

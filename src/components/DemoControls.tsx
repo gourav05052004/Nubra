@@ -73,12 +73,12 @@ export function DemoControls() {
         <button
           type="button"
           onClick={() => setDemoOpen(true)}
-          className="min-h-[44px] px-3.5 py-2 bg-ground-inverse text-text-inverse border border-text font-mono text-small flex items-center gap-2 hover:bg-text-2"
+          className="min-h-[44px] px-3.5 py-2 bg-ground-inverse text-text-inverse border-2 border-ground-alt shadow-[4px_4px_0_0_#507DBC] font-mono text-small font-semibold flex items-center gap-2 hover:bg-accent hover:text-ground-inverse hover:border-text transition-colors"
         >
           <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
           <span>Demo controls</span>
           {events.length > 0 && (
-            <span className="px-1.5 py-0.5 bg-text-inverse text-ground-inverse text-[13px]">
+            <span className="px-1.5 py-0.5 bg-ground-alt text-ground-inverse border border-text text-[13px] font-bold">
               {events.length}
             </span>
           )}
@@ -105,7 +105,7 @@ export function DemoControls() {
           lg:inset-x-auto lg:top-0 lg:right-0 lg:bottom-0 lg:w-[320px] lg:max-h-none lg:border-t-0 lg:border-l-2"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-ground-inverse text-text-inverse shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 bg-ground-inverse text-text-inverse border-b-2 border-text shrink-0">
           <div className="flex items-center gap-2 font-mono text-small font-medium">
             <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             <span>Demo controls</span>
@@ -162,10 +162,10 @@ export function DemoControls() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectScenario(opt.id)}
-                    className={`w-full text-left p-2.5 border transition-colors min-h-[44px] ${
+                    className={`w-full text-left p-2.5 border-2 transition-colors min-h-[44px] ${
                       active
-                        ? "border-2 border-text bg-surface"
-                        : "border-hairline bg-ground hover:bg-surface"
+                        ? "border-text bg-ground-alt shadow-[3px_3px_0_0_#04080F]"
+                        : "border-text bg-ground hover:bg-surface"
                     }`}
                   >
                     <div className="font-mono text-small font-medium text-text">

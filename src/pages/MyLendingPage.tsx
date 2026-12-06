@@ -55,7 +55,7 @@ export function MyLendingPage() {
             <h1 className="text-h1">My Lending</h1>
           </div>
 
-          <div className="bg-surface px-5 py-3 border border-hairline">
+          <div className="bg-ground-alt brutal-card px-5 py-3">
             <div className="flex items-center gap-2 text-small text-text-3">
               <span>Total earned to date</span>
               <IllustrativeTag />
@@ -68,7 +68,7 @@ export function MyLendingPage() {
 
         {/* Square segmented tabs */}
         <div
-          className="grid grid-cols-3 divide-x divide-hairline bg-surface border border-hairline mb-6"
+          className="grid grid-cols-3 divide-x-2 divide-text bg-surface border-2 border-text shadow-[4px_4px_0_0_#04080F] mb-6"
           role="tablist"
           aria-label="Lending status filter"
         >
@@ -87,10 +87,10 @@ export function MyLendingPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setTab(item.key)}
-                className={`min-h-[48px] px-4 py-2 font-mono text-small font-medium ${
+                className={`min-h-[48px] px-4 py-2 font-mono text-small font-semibold transition-colors ${
                   selected
-                    ? "bg-ground outline outline-2 -outline-offset-2 outline-text text-text"
-                    : "text-text-3 hover:text-text"
+                    ? "bg-accent text-text"
+                    : "text-text-2 hover:bg-ground-alt"
                 }`}
               >
                 {item.key} ({item.count})
@@ -101,7 +101,7 @@ export function MyLendingPage() {
 
         {/* Orders list */}
         {visibleOrders.length === 0 ? (
-          <div className="bg-surface p-8 border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="bg-surface brutal-card p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-3 max-w-lg">
               <h2 className="text-h2">No {tab.toLowerCase()} lends</h2>
               <p className="text-base text-text-2">
@@ -140,7 +140,7 @@ export function MyLendingPage() {
               return (
                 <div
                   key={order.id}
-                  className="bg-surface row-lift p-6 space-y-5 border border-hairline"
+                  className="bg-surface brutal-card row-lift p-6 space-y-5"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                     <div className="lg:col-span-7 space-y-3">
@@ -194,9 +194,9 @@ export function MyLendingPage() {
                             {progressPct}% · Est. total {formatINR(projectedTotal)}
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-ground border border-hairline">
+                        <div className="w-full h-3 bg-ground border-2 border-text">
                           <div
-                            className="h-full bg-text"
+                            className="h-full bg-accent"
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
@@ -211,7 +211,7 @@ export function MyLendingPage() {
                     </div>
 
                     {/* Cumulative earnings area chart */}
-                    <div className="lg:col-span-5 bg-ground p-3 border border-hairline">
+                    <div className="lg:col-span-5 bg-ground p-3 border-2 border-text">
                       <CumulativeEarningsAreaChart
                         earnedToDate={order.earnedToDate}
                         projectedTotal={projectedTotal}
@@ -221,7 +221,7 @@ export function MyLendingPage() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-small">
+                  <div className="pt-3 border-t-2 border-text flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-small">
                     <div className="font-mono text-text-2 inline-flex items-center gap-2 flex-wrap">
                       <span>
                         Return date: <strong>{order.returnDate}</strong>

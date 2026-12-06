@@ -85,15 +85,15 @@ export function HeroTicketPreview({ holdings }: HeroTicketPreviewProps) {
       onBlurCapture={() => setPaused(false)}
     >
       <div
-        className="border border-text bg-ground"
+        className="brutal-card-lg bg-ground"
         aria-label="Live preview of the SLBM lending order ticket"
       >
         {/* Browser frame bar with 3 square dots */}
-        <div className="flex items-center justify-between px-3 py-2.5 border-b border-text bg-surface">
+        <div className="flex items-center justify-between px-3 py-2.5 border-b-2 border-text bg-surface">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 bg-text inline-block" />
-            <span className="w-2.5 h-2.5 border border-text inline-block" />
-            <span className="w-2.5 h-2.5 border border-text inline-block" />
+            <span className="w-3 h-3 bg-accent border border-text inline-block" />
+            <span className="w-3 h-3 bg-ground-alt border border-text inline-block" />
+            <span className="w-3 h-3 bg-ground border border-text inline-block" />
           </div>
           <span className="text-small text-text-3 font-mono truncate px-2">
             nubra.in/slbm/lend/{activeState.symbol}
@@ -103,7 +103,7 @@ export function HeroTicketPreview({ holdings }: HeroTicketPreviewProps) {
 
         {/* State switcher strip */}
         <div
-          className="grid grid-cols-3 divide-x divide-hairline border-b border-hairline bg-surface"
+          className="grid grid-cols-3 divide-x-2 divide-text border-b-2 border-text bg-surface"
           role="tablist"
           aria-label="Ticket preview states"
         >
@@ -116,10 +116,10 @@ export function HeroTicketPreview({ holdings }: HeroTicketPreviewProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setIdx(i)}
-                className={`min-h-[36px] px-2 py-1.5 text-[13px] font-mono text-left truncate ${
+                className={`min-h-[38px] px-2 py-1.5 text-[13px] font-mono text-left truncate ${
                   active
-                    ? "bg-ground font-medium text-text border-b-2 border-text"
-                    : "text-text-3 hover:text-text"
+                    ? "bg-ground-alt font-semibold text-text"
+                    : "text-text-2 hover:bg-ground"
                 }`}
               >
                 {st.label}
@@ -133,35 +133,35 @@ export function HeroTicketPreview({ holdings }: HeroTicketPreviewProps) {
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-small text-text-3">Order ticket</div>
-              <div className="font-display font-semibold text-lg">
+              <div className="font-display font-bold text-lg">
                 Lend {activeState.symbol}
               </div>
             </div>
-            <span className="text-small px-2 py-1 bg-surface border border-hairline font-mono">
+            <span className="text-small px-2.5 py-1 bg-surface border-2 border-text font-mono font-medium">
               {activeState.qty} free
             </span>
           </div>
 
-          <div className="bg-surface p-3 flex items-center justify-between text-small">
+          <div className="bg-surface border-2 border-text p-3 flex items-center justify-between text-small">
             <span>1. Quantity</span>
             <span className="font-mono font-medium">
               {activeState.qty} shares
             </span>
           </div>
-          <div className="bg-surface p-3 flex items-center justify-between text-small">
+          <div className="bg-surface border-2 border-text p-3 flex items-center justify-between text-small">
             <span>2. Tenure</span>
             <span className="font-mono font-medium">
               {activeState.tenureLabel}
             </span>
           </div>
-          <div className="bg-surface p-3 flex items-center justify-between text-small">
+          <div className="bg-surface border-2 border-text p-3 flex items-center justify-between text-small">
             <span>3. Fee</span>
             <span className="font-mono font-medium">
               Market-based (~{(holding?.marketFeePct ?? 1.8).toFixed(1)}% p.a.)
             </span>
           </div>
 
-          <div className="bg-ground-alt p-3.5 text-small border border-text">
+          <div className="bg-ground-alt p-3.5 text-small border-2 border-text shadow-[3px_3px_0_0_#04080F]">
             <div className="flex justify-between items-baseline gap-2">
               <span className="text-text-2">Est. earnings</span>
               <span className="font-mono font-medium text-base text-text">

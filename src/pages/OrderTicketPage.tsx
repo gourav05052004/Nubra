@@ -234,12 +234,12 @@ export function OrderTicketPage() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ticket-title"
-        className="w-full md:max-w-xl bg-surface text-text max-h-[94vh] overflow-y-auto shadow-[0_-8px_0_0_#00000014] md:shadow-none md:border md:border-text"
+        className="w-full md:max-w-xl bg-surface text-text max-h-[94vh] overflow-y-auto brutal-card-lg"
       >
         {/* Top bar */}
-        <div className="sticky top-0 z-10 bg-surface px-6 py-3.5 border-b border-hairline flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-ground-alt px-6 py-3.5 border-b-2 border-text flex items-center justify-between">
           <div>
-            <div className="text-small text-text-3 font-mono">
+            <div className="text-small text-text-2 font-mono font-medium">
               Step 1 of 2 · Lend order ticket
             </div>
             <h1 id="ticket-title" className="text-h2">
@@ -250,7 +250,7 @@ export function OrderTicketPage() {
             type="button"
             onClick={() => navigate("/slbm")}
             aria-label="Close order ticket"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center border border-hairline bg-ground hover:bg-surface"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-text bg-ground hover:bg-surface shadow-[2px_2px_0_0_#04080F]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -308,12 +308,12 @@ export function OrderTicketPage() {
                 onClick={() => stepQty(-1)}
                 disabled={isUnavailable || draft.qty <= holding.lotSize}
                 aria-label="Decrease quantity"
-                className="min-w-[48px] min-h-[48px] bg-ground border border-hairline flex items-center justify-center hover:bg-surface disabled:opacity-40"
+                className="min-w-[48px] min-h-[48px] bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] flex items-center justify-center hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none"
               >
                 <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <div className="flex-1 min-w-0 min-h-[48px] bg-ground border border-hairline px-3 flex items-center justify-between font-mono">
+              <div className="flex-1 min-w-0 min-h-[48px] bg-ground border-2 border-text px-3 flex items-center justify-between font-mono">
                 <input
                   id="qty-input"
                   type="number"
@@ -342,7 +342,7 @@ export function OrderTicketPage() {
                 onClick={() => stepQty(1)}
                 disabled={isUnavailable || draft.qty >= holding.totalQty}
                 aria-label="Increase quantity"
-                className="min-w-[48px] min-h-[48px] bg-ground border border-hairline flex items-center justify-center hover:bg-surface disabled:opacity-40"
+                className="min-w-[48px] min-h-[48px] bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] flex items-center justify-center hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -351,7 +351,7 @@ export function OrderTicketPage() {
                 type="button"
                 onClick={handleMaxEligible}
                 disabled={isUnavailable}
-                className="min-h-[48px] px-4 bg-ground border border-text font-mono text-small font-medium hover:bg-surface disabled:opacity-40 shrink-0"
+                className="min-h-[48px] px-4 bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] font-mono text-small font-semibold hover:bg-ground-alt disabled:opacity-40 disabled:shadow-none shrink-0"
               >
                 Max eligible
               </button>
@@ -388,7 +388,7 @@ export function OrderTicketPage() {
               2. Lending tenure
             </div>
             <div
-              className="grid grid-cols-3 divide-x divide-hairline bg-ground border border-hairline"
+              className="grid grid-cols-3 divide-x-2 divide-text bg-ground border-2 border-text shadow-[3px_3px_0_0_#04080F]"
               role="group"
               aria-label="Tenure presets"
             >
@@ -402,8 +402,8 @@ export function OrderTicketPage() {
                     aria-pressed={selected}
                     className={`min-h-[68px] h-full p-2 sm:p-3 text-left flex flex-col justify-between transition-colors ${
                       selected
-                        ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
-                        : "hover:bg-surface/60"
+                        ? "bg-ground-alt font-medium"
+                        : "hover:bg-surface/70"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 w-full">
@@ -415,7 +415,7 @@ export function OrderTicketPage() {
                       )}
                     </div>
                     {opt.recommended ? (
-                      <span className="inline-block w-fit max-w-full font-display text-[13px] font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
+                      <span className="inline-block w-fit max-w-full font-display text-[12px] sm:text-[13px] font-medium px-1 sm:px-1.5 py-0.5 border-2 border-text bg-accent text-text mt-1">
                         Recommended
                       </span>
                     ) : (
@@ -435,7 +435,7 @@ export function OrderTicketPage() {
               3. Lending fee
             </div>
             <div
-              className="grid grid-cols-2 divide-x divide-hairline bg-ground border border-hairline"
+              className="grid grid-cols-2 divide-x-2 divide-text bg-ground border-2 border-text shadow-[3px_3px_0_0_#04080F]"
               role="group"
               aria-label="Fee preference"
             >
@@ -445,8 +445,8 @@ export function OrderTicketPage() {
                 aria-pressed={draft.feeMode === "market"}
                 className={`min-h-[68px] h-full p-3 text-left flex flex-col justify-between transition-colors ${
                   draft.feeMode === "market"
-                    ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
-                    : "hover:bg-surface/60"
+                    ? "bg-ground-alt font-medium"
+                    : "hover:bg-surface/70"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
@@ -457,7 +457,7 @@ export function OrderTicketPage() {
                     <Check className="w-4 h-4 shrink-0 text-text" aria-hidden="true" />
                   )}
                 </div>
-                <span className="inline-block w-fit text-[14px] font-mono font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
+                <span className="inline-block w-fit font-display text-[13px] font-semibold px-1.5 py-0.5 border-2 border-text bg-accent text-text mt-1">
                   Recommended
                 </span>
               </button>
@@ -468,8 +468,8 @@ export function OrderTicketPage() {
                 aria-pressed={draft.feeMode === "custom"}
                 className={`min-h-[68px] h-full p-3 text-left flex flex-col justify-between transition-colors ${
                   draft.feeMode === "custom"
-                    ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
-                    : "hover:bg-surface/60"
+                    ? "bg-ground-alt font-medium"
+                    : "hover:bg-surface/70"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
@@ -481,7 +481,7 @@ export function OrderTicketPage() {
                   )}
                 </div>
                 <span className="text-[13px] font-mono text-text-3 mt-1">
-                  Custom annualised %
+                  Custom % p.a.
                 </span>
               </button>
             </div>
@@ -509,7 +509,7 @@ export function OrderTicketPage() {
           </div>
 
           {/* Read-only visual (b): Your fee vs market band gauge */}
-          <div className="bg-ground p-4 border border-hairline space-y-2">
+          <div className="bg-ground p-4 border-2 border-text space-y-2">
             <div className="flex items-center justify-between gap-2 text-small font-mono">
               <span className="text-text-2">Your fee vs market band</span>
               <span className="inline-flex items-center gap-1.5 font-medium text-text">
@@ -517,10 +517,10 @@ export function OrderTicketPage() {
                 <IllustrativeTag />
               </span>
             </div>
-            <div className="relative h-4 bg-surface border border-hairline">
+            <div className="relative h-4 bg-surface border-2 border-text">
               {/* Market band fill */}
               <div
-                className="absolute top-0 bottom-0 bg-ground-alt"
+                className="absolute top-0 bottom-0 bg-accent"
                 style={{
                   left: `${((bandMin - gaugeMin) / (gaugeMax - gaugeMin)) * 100}%`,
                   width: `${((bandMax - bandMin) / (gaugeMax - gaugeMin)) * 100}%`,
@@ -528,8 +528,8 @@ export function OrderTicketPage() {
               />
               {/* Chosen fee marker */}
               <div
-                className="absolute top-0 bottom-0 w-1.5 bg-text"
-                style={{ left: `calc(${feePosPct}% - 3px)` }}
+                className="absolute top-0 bottom-0 w-2 bg-text"
+                style={{ left: `calc(${feePosPct}% - 4px)` }}
               />
             </div>
             <div className="flex justify-between text-[13px] font-mono text-text-3">
@@ -542,15 +542,15 @@ export function OrderTicketPage() {
           </div>
 
           {/* Read-only visual (a): Lock-in timeline bar */}
-          <div className="bg-ground p-4 border border-hairline space-y-2">
+          <div className="bg-ground p-4 border-2 border-text space-y-2">
             <div className="flex items-center justify-between text-small font-mono">
               <span className="text-text-2">Lock-in &amp; fee accrual</span>
               <span className="font-medium text-text">
                 {draft.tenureDays} days
               </span>
             </div>
-            <div className="h-3 bg-surface border border-hairline flex">
-              <div className="w-full bg-ground-alt border-r border-text" />
+            <div className="h-3 bg-surface border-2 border-text flex">
+              <div className="w-full bg-accent border-r-2 border-text" />
             </div>
             <div className="flex flex-wrap justify-between gap-2 text-[13px] font-mono text-text-3">
               <span>Start: {todayDate}</span>
@@ -559,7 +559,7 @@ export function OrderTicketPage() {
           </div>
 
           {/* Read-only visual (d): You can't sell these shares meanwhile */}
-          <div className="bg-ground p-4 border border-text flex items-start gap-3">
+          <div className="bg-ground-alt p-4 border-2 border-text flex items-start gap-3">
             <Lock className="w-5 h-5 shrink-0 mt-0.5 text-text" aria-hidden="true" />
             <div className="text-small text-text-2">
               <strong className="text-text">
@@ -571,7 +571,7 @@ export function OrderTicketPage() {
           </div>
 
           {/* Live summary card in Mono */}
-          <div className="bg-ground p-5 border border-text space-y-2.5 font-mono">
+          <div className="bg-ground p-5 brutal-card space-y-2.5 font-mono">
             <div className="text-small uppercase tracking-wider text-text-3">
               Live order summary
             </div>

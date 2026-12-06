@@ -102,7 +102,7 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls */}
-          <div className="lg:col-span-5 border border-text-inverse/30 p-6 space-y-6">
+          <div className="lg:col-span-5 brutal-card-inverse p-6 space-y-6 bg-ground-inverse">
             <div>
               <label
                 htmlFor="calc-stock-select"
@@ -114,7 +114,7 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
                 id="calc-stock-select"
                 value={selectedHolding.symbol}
                 onChange={(e) => handleStockChange(e.target.value)}
-                className="w-full min-h-[44px] px-3 bg-ground-inverse text-text-inverse border border-text-inverse/50 font-mono text-base"
+                className="w-full min-h-[44px] px-3 bg-ground-inverse text-text-inverse border-2 border-ground-alt font-mono text-base"
               >
                 {eligible.map((h) => (
                   <option key={h.symbol} value={h.symbol}>
@@ -154,7 +154,7 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
                 Tenure
               </div>
               <div
-                className="grid grid-cols-3 divide-x divide-text-inverse/30 border border-text-inverse/40"
+                className="grid grid-cols-3 divide-x-2 divide-ground-alt border-2 border-ground-alt"
                 role="group"
                 aria-label="Calculator tenure"
               >
@@ -168,8 +168,8 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
                       aria-pressed={selected}
                       className={`min-h-[48px] px-3 py-2 font-mono text-small flex items-center justify-between gap-1 ${
                         selected
-                          ? "bg-text-inverse text-ground-inverse font-medium"
-                          : "text-text-inverse hover:bg-text-inverse/10"
+                          ? "bg-ground-alt text-ground-inverse font-semibold"
+                          : "text-text-inverse hover:bg-accent hover:text-ground-inverse"
                       }`}
                     >
                       <span>{opt.label}</span>
@@ -189,21 +189,21 @@ export function InverseCalculatorBand({ holdings }: InverseCalculatorBandProps) 
           </div>
 
           {/* Comparison + Bar Chart */}
-          <div className="lg:col-span-7 border border-text-inverse/30 p-6 space-y-6">
+          <div className="lg:col-span-7 brutal-card-lg-inverse p-6 space-y-6 bg-ground-inverse">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="border border-text-inverse/25 p-5">
-                <div className="text-small font-mono text-text-inverse/75 mb-1">
+              <div className="border-2 border-text-inverse/40 p-5">
+                <div className="text-small font-mono text-text-inverse/80 mb-1">
                   Idle shares
                 </div>
                 <div className="text-figure font-mono text-text-inverse">
                   ₹0
                 </div>
-                <div className="text-small font-mono text-text-inverse/70 mt-1">
+                <div className="text-small font-mono text-text-inverse/80 mt-1">
                   Sitting in demat with no lending fee
                 </div>
               </div>
 
-              <div className="border-2 border-text-inverse p-5">
+              <div className="border-2 border-ground-alt bg-accent/20 p-5 shadow-[3px_3px_0_0_#507DBC]">
                 <div className="text-small font-mono text-text-inverse/75 mb-1">
                   Lending ({tenure.label})
                 </div>

@@ -49,7 +49,7 @@ export function StatusBanner({
   const { bg, color, Icon } = TONE_MAP[tone];
 
   return (
-    <div role="status" aria-live="polite" className={`${bg} p-6 w-full`}>
+    <div role="status" aria-live="polite" className={`${bg} brutal-card p-6 w-full`}>
       <div className="flex items-start gap-3">
         <Icon className={`w-6 h-6 shrink-0 mt-0.5 ${color}`} aria-hidden="true" />
         <div className="flex-1 min-w-0">

@@ -71,7 +71,7 @@ export function HeroAccrualStepChart({
   const areaPoints = `${xFor(0)},${yFor(0)} ${highPolyline} ${xFor(3)},${yFor(0)}`;
 
   return (
-    <div className="bg-ground border border-text p-4">
+    <div className="bg-ground brutal-card p-4">
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-small font-mono font-medium text-text">
           Accrual step projection · {symbol} ({tenureMonths}m)
@@ -98,7 +98,7 @@ export function HeroAccrualStepChart({
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#323232" strokeWidth="1.5" strokeOpacity="0.28" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#507DBC" strokeWidth="2" strokeOpacity="0.45" />
           </pattern>
         </defs>
 
@@ -112,14 +112,14 @@ export function HeroAccrualStepChart({
                 y1={y}
                 x2={w - padR}
                 y2={y}
-                stroke="#d5d2cc"
+                stroke="#5E7896"
                 strokeWidth="1"
               />
               <text
                 x={padL - 6}
                 y={y + 4}
                 textAnchor="end"
-                fill="#4c4c4c"
+                fill="#1E2D45"
                 fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -136,8 +136,8 @@ export function HeroAccrualStepChart({
         <polyline
           points={highPolyline}
           fill="none"
-          stroke="#4c4c4c"
-          strokeWidth="1.5"
+          stroke="#507DBC"
+          strokeWidth="2"
           strokeDasharray="4 3"
         />
 
@@ -145,8 +145,8 @@ export function HeroAccrualStepChart({
         <polyline
           points={lowPolyline}
           fill="none"
-          stroke="#000000"
-          strokeWidth="2"
+          stroke="#04080F"
+          strokeWidth="2.5"
         />
 
         {/* Square nodes & x-axis */}
@@ -156,19 +156,19 @@ export function HeroAccrualStepChart({
           return (
             <g key={s.label}>
               <rect
-                x={x - 3}
-                y={y - 3}
-                width="6"
-                height="6"
-                fill={s.active ? "#000000" : "#ebe8e2"}
-                stroke="#000000"
-                strokeWidth="1"
+                x={x - 3.5}
+                y={y - 3.5}
+                width="7"
+                height="7"
+                fill={s.active ? "#507DBC" : "#BBD1EA"}
+                stroke="#04080F"
+                strokeWidth="1.5"
               />
               <text
                 x={x}
                 y={h - 6}
                 textAnchor="middle"
-                fill="#4c4c4c"
+                fill="#1E2D45"
                 fontSize="11"
                 fontFamily="IBM Plex Mono, monospace"
               >
@@ -247,7 +247,7 @@ export function MonthlyAccrualBarChart({
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#fcfcfd" strokeWidth="2" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#A1C6EA" strokeWidth="2.5" />
         </pattern>
       </defs>
 
@@ -260,16 +260,15 @@ export function MonthlyAccrualBarChart({
               y1={y}
               x2={w - padR}
               y2={y}
-              stroke="#fcfcfd"
-              strokeOpacity="0.2"
+              stroke="#507DBC"
+              strokeOpacity="0.35"
               strokeWidth="1"
             />
             <text
               x={padL - 8}
               y={y + 4}
               textAnchor="end"
-              fill="#fcfcfd"
-              fillOpacity="0.75"
+              fill="#DAE3E5"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -285,34 +284,34 @@ export function MonthlyAccrualBarChart({
         const highH = d.active ? Math.max(4, (d.high / maxVal) * innerH) : 2;
         return (
           <g key={d.label}>
-            {/* Low bar: solid inverse */}
+            {/* Low bar: solid Glaucous */}
             <rect
               x={cx - barW - 3}
               y={padT + innerH - lowH}
               width={barW}
               height={lowH}
-              fill={d.active ? "#fcfcfd" : "transparent"}
-              stroke="#fcfcfd"
-              strokeOpacity={d.active ? 1 : 0.3}
-              strokeWidth="1"
+              fill={d.active ? "#507DBC" : "transparent"}
+              stroke="#DAE3E5"
+              strokeOpacity={d.active ? 1 : 0.35}
+              strokeWidth="1.5"
             />
-            {/* High bar: hatched inverse */}
+            {/* High bar: hatched Powder Blue */}
             <rect
               x={cx + 3}
               y={padT + innerH - highH}
               width={barW}
               height={highH}
               fill={d.active ? `url(#${patternId})` : "transparent"}
-              stroke="#fcfcfd"
-              strokeOpacity={d.active ? 1 : 0.3}
-              strokeWidth="1"
+              stroke="#A1C6EA"
+              strokeOpacity={d.active ? 1 : 0.35}
+              strokeWidth="1.5"
             />
             <text
               x={cx}
               y={h - 8}
               textAnchor="middle"
-              fill="#fcfcfd"
-              fillOpacity={d.active ? 1 : 0.45}
+              fill="#DAE3E5"
+              fillOpacity={d.active ? 1 : 0.55}
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -356,22 +355,24 @@ export function MiniSparkline({
       <polyline
         points={pts}
         fill="none"
-        stroke="#323232"
-        strokeWidth="1.5"
+        stroke="#04080F"
+        strokeWidth="2"
         strokeLinecap="square"
         strokeLinejoin="miter"
       />
       <rect
-        x={w - 5}
+        x={w - 6}
         y={
           h -
           4 -
           ((series[series.length - 1] - min) / span) * (h - 8) -
-          2
+          2.5
         }
-        width="4"
-        height="4"
-        fill="#000000"
+        width="5"
+        height="5"
+        fill="#507DBC"
+        stroke="#04080F"
+        strokeWidth="1"
       />
     </svg>
   );
@@ -428,7 +429,7 @@ export function StockPriceChart({
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#323232" strokeWidth="1" strokeOpacity="0.2" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#507DBC" strokeWidth="1.5" strokeOpacity="0.35" />
         </pattern>
       </defs>
 
@@ -442,14 +443,14 @@ export function StockPriceChart({
               y1={y}
               x2={w - padR}
               y2={y}
-              stroke="#d5d2cc"
+              stroke="#5E7896"
               strokeWidth="1"
             />
             <text
               x={padL - 8}
               y={y + 4}
               textAnchor="end"
-              fill="#4c4c4c"
+              fill="#1E2D45"
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -463,18 +464,20 @@ export function StockPriceChart({
       <polyline
         points={linePts}
         fill="none"
-        stroke="#000000"
-        strokeWidth="2"
+        stroke="#04080F"
+        strokeWidth="2.5"
       />
       {coords.map((c, idx) =>
         idx % 3 === 0 || idx === coords.length - 1 ? (
           <rect
             key={idx}
-            x={c.x - 2.5}
-            y={c.y - 2.5}
-            width="5"
-            height="5"
-            fill="#000000"
+            x={c.x - 3}
+            y={c.y - 3}
+            width="6"
+            height="6"
+            fill="#507DBC"
+            stroke="#04080F"
+            strokeWidth="1"
           />
         ) : null
       )}
@@ -487,7 +490,7 @@ export function StockPriceChart({
             x={x}
             y={h - 6}
             textAnchor="middle"
-            fill="#4c4c4c"
+            fill="#1E2D45"
             fontSize="11"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -551,7 +554,7 @@ export function CumulativeEarningsAreaChart({
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1="0" y1="0" x2="0" y2="5" stroke="#000000" strokeWidth="1" strokeOpacity="0.22" />
+          <line x1="0" y1="0" x2="0" y2="5" stroke="#507DBC" strokeWidth="1.5" strokeOpacity="0.4" />
         </pattern>
       </defs>
       <line
@@ -559,14 +562,14 @@ export function CumulativeEarningsAreaChart({
         y1={padT + innerH}
         x2={w - padR}
         y2={padT + innerH}
-        stroke="#d5d2cc"
-        strokeWidth="1"
+        stroke="#04080F"
+        strokeWidth="1.5"
       />
       <text
         x={padL - 6}
         y={padT + 8}
         textAnchor="end"
-        fill="#4c4c4c"
+        fill="#1E2D45"
         fontSize="10"
         fontFamily="IBM Plex Mono, monospace"
       >
@@ -576,19 +579,19 @@ export function CumulativeEarningsAreaChart({
         x={padL - 6}
         y={padT + innerH}
         textAnchor="end"
-        fill="#4c4c4c"
+        fill="#1E2D45"
         fontSize="10"
         fontFamily="IBM Plex Mono, monospace"
       >
         ₹0
       </text>
       <polygon points={areaStr} fill={`url(#${patternId})`} />
-      <polyline points={lineStr} fill="none" stroke="#000000" strokeWidth="1.5" />
+      <polyline points={lineStr} fill="none" stroke="#04080F" strokeWidth="2" />
       <text
         x={padL}
         y={h - 4}
         textAnchor="start"
-        fill="#4c4c4c"
+        fill="#1E2D45"
         fontSize="10"
         fontFamily="IBM Plex Mono, monospace"
       >
@@ -598,7 +601,7 @@ export function CumulativeEarningsAreaChart({
         x={w - padR}
         y={h - 4}
         textAnchor="end"
-        fill="#4c4c4c"
+        fill="#1E2D45"
         fontSize="10"
         fontFamily="IBM Plex Mono, monospace"
       >
@@ -617,11 +620,11 @@ export function EmptyStateSquareArt({ label }: { label: string }) {
       aria-label={label}
     >
       <desc>Geometric square-block ledger illustration for empty state.</desc>
-      <rect x="2" y="2" width="116" height="68" fill="#f4f1ea" stroke="#d5d2cc" strokeWidth="1" />
-      <rect x="14" y="14" width="24" height="24" fill="#ebe8e2" stroke="#000000" strokeWidth="1" />
-      <rect x="48" y="14" width="24" height="24" fill="#b9dbfd" stroke="#000000" strokeWidth="1" />
-      <rect x="82" y="14" width="24" height="24" fill="#ebe8e2" stroke="#d5d2cc" strokeWidth="1" />
-      <rect x="14" y="46" width="92" height="10" fill="#ebe8e2" />
+      <rect x="2" y="2" width="116" height="68" fill="#DAE3E5" stroke="#04080F" strokeWidth="2" />
+      <rect x="14" y="14" width="24" height="24" fill="#BBD1EA" stroke="#04080F" strokeWidth="2" />
+      <rect x="48" y="14" width="24" height="24" fill="#507DBC" stroke="#04080F" strokeWidth="2" />
+      <rect x="82" y="14" width="24" height="24" fill="#A1C6EA" stroke="#04080F" strokeWidth="2" />
+      <rect x="14" y="46" width="92" height="10" fill="#BBD1EA" stroke="#04080F" strokeWidth="1.5" />
     </svg>
   );
 }

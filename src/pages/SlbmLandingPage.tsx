@@ -108,7 +108,7 @@ export function SlbmLandingPage() {
 
       <main className="flex-1">
         {/* 2. Hero (--ground-alt + subtle ledger-grid texture) */}
-        <section className="bg-ground-alt ledger-grid-bg band-pad">
+        <section className="bg-ground-alt ledger-grid-bg band-pad border-b-2 border-text">
           <div className="container-page">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               {/* Left: Display headline + personalised copy + actions */}
@@ -122,7 +122,7 @@ export function SlbmLandingPage() {
                 </h1>
 
                 {eligibleHoldings.length > 0 ? (
-                  <div className="bg-ground p-5 max-w-xl border border-text">
+                  <div className="bg-ground brutal-card-lg p-5 max-w-xl">
                     <div className="text-small text-text-3 mb-1">
                       Personalised estimate · {heroTotals.shares} eligible
                       shares
@@ -144,7 +144,7 @@ export function SlbmLandingPage() {
                   </div>
                 ) : (
                   /* F6: Empty state for users with no eligible shares */
-                  <div className="bg-ground p-6 max-w-xl space-y-4 border border-text">
+                  <div className="bg-ground brutal-card-lg p-6 max-w-xl space-y-4">
                     <div className="flex items-start gap-3">
                       <Info className="w-5 h-5 shrink-0 mt-0.5 text-text" aria-hidden="true" />
                       <div>
@@ -184,7 +184,7 @@ export function SlbmLandingPage() {
                     <span>See my eligible shares</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </a>
-                  <a href="#process" className="btn-secondary bg-ground/60">
+                  <a href="#process" className="btn-secondary">
                     How it works
                   </a>
                 </div>
@@ -206,7 +206,7 @@ export function SlbmLandingPage() {
 
             {/* Key numbers below hero */}
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-ground p-6 border border-text">
+              <div className="bg-ground brutal-card p-6">
                 <div className="text-small text-text-3 mb-1">
                   Est. 3-month earnings
                 </div>
@@ -225,7 +225,7 @@ export function SlbmLandingPage() {
                 </div>
               </div>
 
-              <div className="bg-ground p-6 border border-text">
+              <div className="bg-ground brutal-card p-6">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-small text-text-3">
                     Recommended tenure
@@ -238,7 +238,7 @@ export function SlbmLandingPage() {
                 </div>
               </div>
 
-              <div className="bg-ground p-6 border border-text">
+              <div className="bg-ground brutal-card p-6">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-small text-text-3">Ownership</span>
                   <IllustrativeTag />
@@ -266,9 +266,9 @@ export function SlbmLandingPage() {
                 {SETTLEMENT_PARTICIPANTS.map((p) => (
                   <div
                     key={p.name}
-                    className="border border-text-inverse/35 px-3 py-3.5 text-center"
+                    className="border-2 border-ground-alt shadow-[3px_3px_0_0_#507DBC] px-3 py-3.5 text-center"
                   >
-                    <div className="font-mono font-medium text-small text-text-inverse">
+                    <div className="font-mono font-semibold text-small text-text-inverse">
                       {p.name}
                     </div>
                     <div className="font-mono text-[13px] text-text-inverse/80 mt-0.5">
@@ -279,7 +279,7 @@ export function SlbmLandingPage() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-text-inverse/20">
+            <div className="pt-6 border-t-2 border-accent/50">
               <div className="text-small font-mono uppercase tracking-wider text-text-inverse/80 mb-3">
                 Four questions answered before you lend
               </div>
@@ -288,17 +288,19 @@ export function SlbmLandingPage() {
                   <a
                     key={item.num}
                     href={item.href}
-                    className="border border-text-inverse/35 p-4 no-underline hover:bg-text-inverse/10 transition-colors flex flex-col justify-between gap-2"
+                    className="border-2 border-ground-alt shadow-[3px_3px_0_0_#507DBC] p-4 no-underline hover:bg-accent hover:text-ground-inverse transition-colors flex flex-col justify-between gap-2 group"
                   >
-                    <div className="flex items-center justify-between text-small font-mono text-text-inverse/80">
-                      <span>{item.num}</span>
+                    <div className="flex items-center justify-between text-small font-mono text-text-inverse group-hover:text-ground-inverse">
+                      <span className="px-1.5 py-0.5 bg-accent text-ground-inverse border border-ground-alt font-bold">
+                        {item.num}
+                      </span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="font-display font-semibold text-lg text-text-inverse">
+                      <div className="font-display font-bold text-lg text-text-inverse group-hover:text-ground-inverse">
                         {item.q}
                       </div>
-                      <div className="text-small font-mono text-text-inverse/80 mt-0.5">
+                      <div className="text-small font-mono text-text-inverse/85 group-hover:text-ground-inverse mt-0.5">
                         {item.hint}
                       </div>
                     </div>
@@ -362,8 +364,10 @@ export function SlbmLandingPage() {
                     return (
                       <div
                         key={h.symbol}
-                        className={`bg-surface row-lift p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                          isFocused ? "border-2 border-text" : ""
+                        className={`bg-surface row-lift p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2 border-text ${
+                          isFocused
+                            ? "bg-ground-alt shadow-[6px_6px_0_0_#04080F]"
+                            : "shadow-[4px_4px_0_0_#04080F]"
                         }`}
                       >
                         <div>
@@ -372,7 +376,7 @@ export function SlbmLandingPage() {
                             <span className="text-small text-text-3">
                               {h.name}
                             </span>
-                            <span className="text-[13px] font-mono px-2 py-0.5 bg-ground border border-hairline text-text-2">
+                            <span className="text-[13px] font-mono px-2 py-0.5 bg-ground border-2 border-text text-text font-medium">
                               {h.demandLabel}
                             </span>
                           </div>
@@ -438,11 +442,11 @@ export function SlbmLandingPage() {
               {/* Question 4: Can I get out? */}
               <div
                 id="recall"
-                className="bg-surface p-6 border border-hairline flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-ground-alt brutal-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-small font-mono uppercase tracking-wider text-text-3">
+                    <span className="text-small font-mono uppercase tracking-wider bg-accent border-2 border-text px-2 py-0.5 text-text font-semibold">
                       04 · Can I get out?
                     </span>
                     <IllustrativeTag />
@@ -464,7 +468,7 @@ export function SlbmLandingPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6 bg-surface p-6 border border-hairline flex flex-col justify-between gap-4">
+              <div className="lg:col-span-6 bg-surface brutal-card p-6 flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between text-small text-text-3 font-mono">
                   <span>Order ticket anatomy · 3 decisions only</span>
                   <IllustrativeTag variant="badge" />
@@ -480,18 +484,18 @@ export function SlbmLandingPage() {
                     Three equal square blocks representing Quantity, Tenure, and
                     Fee decisions with smart defaults.
                   </desc>
-                  <rect x="0" y="10" width="128" height="110" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
-                  <rect x="146" y="10" width="128" height="110" fill="#b9dbfd" stroke="#000000" strokeWidth="1.5" />
-                  <rect x="292" y="10" width="128" height="110" fill="#f4f1ea" stroke="#000000" strokeWidth="1" />
-                  <text x="16" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">01</text>
-                  <text x="16" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Quantity</text>
-                  <text x="16" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#323232">Max free</text>
-                  <text x="162" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#323232">02</text>
-                  <text x="162" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Tenure</text>
-                  <text x="162" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#000000">3 months</text>
-                  <text x="308" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#4c4c4c">03</text>
-                  <text x="308" y="66" fontSize="16" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif" fill="#000000">Fee</text>
-                  <text x="308" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#323232">Market rate</text>
+                  <rect x="0" y="10" width="128" height="110" fill="#DAE3E5" stroke="#04080F" strokeWidth="2" />
+                  <rect x="146" y="10" width="128" height="110" fill="#507DBC" stroke="#04080F" strokeWidth="2.5" />
+                  <rect x="292" y="10" width="128" height="110" fill="#A1C6EA" stroke="#04080F" strokeWidth="2" />
+                  <text x="16" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#1E2D45">01</text>
+                  <text x="16" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Quantity</text>
+                  <text x="16" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">Max free</text>
+                  <text x="162" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#04080F">02</text>
+                  <text x="162" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Tenure</text>
+                  <text x="162" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#04080F">3 months</text>
+                  <text x="308" y="38" fontSize="13" fontFamily="IBM Plex Mono, monospace" fill="#1E2D45">03</text>
+                  <text x="308" y="66" fontSize="16" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif" fill="#04080F">Fee</text>
+                  <text x="308" y="96" fontSize="12" fontFamily="IBM Plex Mono, monospace" fill="#111B2B">Market rate</text>
                 </svg>
                 <div className="text-small text-text-2">
                   The order ticket asks only 3 things: quantity in lots, tenure,
@@ -527,7 +531,7 @@ export function SlbmLandingPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-6 border border-text-inverse/30 p-6 flex flex-col justify-between">
+              <div className="lg:col-span-6 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
                 <p className="font-display text-2xl leading-snug mb-6">
                   &ldquo;I&apos;ve held RELIANCE for four years. Seeing the
                   exact rupee estimate next to what I give up made it an easy
@@ -535,7 +539,7 @@ export function SlbmLandingPage() {
                 </p>
                 <div className="flex items-center gap-3">
                   <div
-                    className="w-10 h-10 border border-text-inverse/50 flex items-center justify-center font-mono text-small font-medium"
+                    className="w-10 h-10 bg-accent text-ground-inverse border-2 border-ground-alt flex items-center justify-center font-mono text-small font-bold"
                     aria-hidden="true"
                   >
                     AM
@@ -551,7 +555,7 @@ export function SlbmLandingPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-3 border border-text-inverse/30 p-6 flex flex-col justify-between">
+              <div className="lg:col-span-3 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
                 <p className="text-base mb-6">
                   &ldquo;When my first order didn&apos;t match immediately, the
                   status screen told me why and suggested a lower fee.&rdquo;
@@ -561,7 +565,7 @@ export function SlbmLandingPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-3 border border-text-inverse/30 p-6 flex flex-col justify-between">
+              <div className="lg:col-span-3 brutal-card-inverse p-6 flex flex-col justify-between bg-ground-inverse">
                 <p className="text-base mb-6">
                   &ldquo;No jargon wall. Three choices and a plain summary
                   before I confirmed.&rdquo;
@@ -594,15 +598,17 @@ export function SlbmLandingPage() {
               {TENURE_OPTIONS.map((opt) => (
                 <div
                   key={opt.months}
-                  className={`bg-surface p-6 flex flex-col justify-between ${
-                    opt.recommended ? "border-2 border-text" : "border border-hairline"
+                  className={`p-6 flex flex-col justify-between ${
+                    opt.recommended
+                      ? "bg-ground-alt brutal-card-lg"
+                      : "bg-surface brutal-card"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <h3 className="text-h2">{opt.label}</h3>
                       {opt.recommended && (
-                        <span className="inline-block text-[14px] font-mono font-medium px-2 py-0.5 border border-accent bg-ground text-text">
+                        <span className="inline-block text-[14px] font-display font-semibold px-2 py-0.5 border-2 border-text bg-accent text-text">
                           Recommended
                         </span>
                       )}
@@ -639,7 +645,7 @@ export function SlbmLandingPage() {
         </section>
 
         {/* 10. FAQ (--ground-alt): 6 multi-open accordions */}
-        <section id="faq" className="bg-ground-alt band-pad">
+        <section id="faq" className="bg-ground-alt band-pad border-t-2 border-text">
           <div className="container-page">
             <div className="flex flex-wrap items-center gap-3 mb-8">
               <h2 className="text-h1">Frequently asked questions</h2>
@@ -649,7 +655,7 @@ export function SlbmLandingPage() {
               {FAQ_ITEMS.map((item, idx) => {
                 const isOpen = openFaqs.includes(idx);
                 return (
-                  <div key={item.q} className="bg-ground border border-hairline">
+                  <div key={item.q} className="bg-ground brutal-card">
                     <button
                       type="button"
                       onClick={() => toggleFaq(idx)}

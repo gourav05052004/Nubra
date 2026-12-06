@@ -8,7 +8,7 @@ export function AppFooter() {
   const [disclosureOpen, setDisclosureOpen] = useState(false);
 
   return (
-    <footer className="bg-ground text-text band-pad pb-24">
+    <footer className="bg-ground text-text border-t-2 border-text band-pad pb-24">
       <div className="container-page">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10">
           <div>
@@ -89,7 +89,7 @@ export function AppFooter() {
         </div>
 
         {/* Collapsible Risk Disclosure (PRD FR2.7) */}
-        <div className="bg-surface p-6 mb-6">
+        <div className="bg-surface brutal-card p-6 mb-6">
           <button
             type="button"
             onClick={() => setDisclosureOpen((v) => !v)}
@@ -131,7 +131,7 @@ export function AppFooter() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-small text-text-3">
           <span>Prototype for the Nubra PM take-home. Illustrative data</span>
-          <span>SLBM Prototype · Warm Paper Ledger System</span>
+          <span>SLBM Prototype · Neubrutalist Cool Ledger</span>
         </div>
       </div>
     </footer>

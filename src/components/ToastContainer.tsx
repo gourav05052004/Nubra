@@ -22,7 +22,7 @@ export function ToastContainer() {
           <div
             key={t.id}
             role="status"
-            className="pointer-events-auto bg-ground-inverse text-text-inverse border border-text p-3.5 flex items-start justify-between gap-3 font-mono text-small"
+            className="pointer-events-auto bg-ground-inverse text-text-inverse border-2 border-ground-alt shadow-[4px_4px_0_0_#507DBC] p-3.5 flex items-start justify-between gap-3 font-mono text-small"
           >
             <div className="flex items-start gap-2.5">
               <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />

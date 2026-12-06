@@ -53,7 +53,7 @@ export function RecallModal({ order, onConfirm, onClose }: RecallModalProps) {
     >
       <div
         ref={modalRef}
-        className="bg-ground w-full sm:max-w-lg p-6 border border-text"
+        className="bg-ground w-full sm:max-w-lg p-6 brutal-card-lg"
       >
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-2">
@@ -67,13 +67,13 @@ export function RecallModal({ order, onConfirm, onClose }: RecallModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close recall modal"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center border border-hairline hover:bg-surface"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center border-2 border-text bg-surface hover:bg-ground-alt"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="bg-surface p-4 mb-4 space-y-2 text-small font-mono">
+        <div className="bg-surface p-4 mb-4 space-y-2 text-small font-mono border-2 border-text">
           <div className="flex justify-between">
             <span className="text-text-3">Stock &amp; quantity</span>
             <span className="font-medium">

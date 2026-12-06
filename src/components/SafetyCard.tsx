@@ -39,7 +39,7 @@ export function SafetyCard() {
   };
 
   return (
-    <div id="safety" className="bg-surface p-6 space-y-6">
+    <div id="safety" className="bg-surface brutal-card p-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="flex items-start gap-3 max-w-2xl">
           <ShieldCheck className="w-6 h-6 shrink-0 mt-0.5 text-text" aria-hidden="true" />
@@ -78,13 +78,15 @@ export function SafetyCard() {
       {/* Three labelled layers strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {SAFETY_LAYERS.map(({ layer, title, detail, Icon }) => (
-          <div key={title} className="bg-ground p-5 border border-hairline flex flex-col justify-between">
+          <div key={title} className="bg-ground p-5 border-2 border-text shadow-[3px_3px_0_0_#04080F] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-small font-mono text-text-3">{layer}</span>
-                <Icon className="w-4 h-4 text-text shrink-0" aria-hidden="true" />
+                <span className="text-small font-mono text-text-3 font-medium">{layer}</span>
+                <span className="w-7 h-7 bg-ground-alt border-2 border-text flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4 text-text" aria-hidden="true" />
+                </span>
               </div>
-              <h4 className="font-display font-semibold text-lg text-text mb-1">
+              <h4 className="font-display font-bold text-lg text-text mb-1">
                 {title}
               </h4>
               <p className="text-small text-text-2">{detail}</p>
@@ -94,7 +96,7 @@ export function SafetyCard() {
       </div>
 
       {expanded && (
-        <div className="pt-4 border-t border-hairline grid grid-cols-1 md:grid-cols-3 gap-4 text-small text-text-2">
+        <div className="pt-4 border-t-2 border-text grid grid-cols-1 md:grid-cols-3 gap-4 text-small text-text-2">
           <div>
             <strong>Counterparty risk:</strong> Clearing corporation acts as
             buyer to every seller and seller to every buyer.

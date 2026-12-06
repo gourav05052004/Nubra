@@ -99,9 +99,9 @@ export function EarningsEstimator({
   };
 
   return (
-    <div className="bg-surface p-6">
+    <div className="bg-surface brutal-card-lg p-6">
       <div className="mb-4">
-        <div className="text-small uppercase tracking-wider text-text-3 mb-1">
+        <div className="inline-block bg-ground-alt border-2 border-text px-2 py-0.5 text-[13px] font-mono font-medium uppercase tracking-wider text-text mb-2">
           Personalised Estimator
         </div>
         <h3 className="text-h2">See what your shares could earn</h3>
@@ -119,7 +119,7 @@ export function EarningsEstimator({
           id="estimator-stock"
           value={selectedSymbol}
           onChange={(e) => handleSelectStock(e.target.value)}
-          className="w-full min-h-[44px] px-3 bg-ground border border-hairline font-mono text-base text-text"
+          className="w-full min-h-[44px] px-3 bg-ground border-2 border-text shadow-[2px_2px_0_0_#04080F] font-mono text-base text-text"
         >
           <option value="ALL">
             All eligible shares ({eligibleHoldings.length} stocks)
@@ -141,7 +141,7 @@ export function EarningsEstimator({
           Lending tenure
         </div>
         <div
-          className="grid grid-cols-3 divide-x divide-hairline border border-hairline bg-ground"
+          className="grid grid-cols-3 divide-x-2 divide-text border-2 border-text bg-ground shadow-[3px_3px_0_0_#04080F]"
           role="group"
           aria-label="Select lending tenure"
         >
@@ -155,8 +155,8 @@ export function EarningsEstimator({
                 aria-pressed={selected}
                 className={`min-h-[64px] h-full px-2 sm:px-3 py-2.5 text-left flex flex-col justify-between transition-colors ${
                   selected
-                    ? "outline outline-2 -outline-offset-2 outline-text bg-surface"
-                    : "hover:bg-surface/60"
+                    ? "bg-ground-alt font-medium"
+                    : "hover:bg-surface/70"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
@@ -168,7 +168,7 @@ export function EarningsEstimator({
                   )}
                 </div>
                 {opt.recommended ? (
-                  <span className="inline-block w-fit max-w-full font-display text-[13px] font-medium px-1.5 py-0.5 border border-accent bg-ground text-text mt-1">
+                  <span className="inline-block w-fit max-w-full font-display text-[12px] sm:text-[13px] font-medium px-1 sm:px-1.5 py-0.5 border-2 border-text bg-accent text-text mt-1">
                     Recommended
                   </span>
                 ) : (
@@ -183,7 +183,7 @@ export function EarningsEstimator({
       </div>
 
       {/* Result box */}
-      <div className="bg-ground p-5 mb-5 border border-hairline">
+      <div className="bg-ground p-5 mb-5 border-2 border-text shadow-[3px_3px_0_0_#04080F]">
         <div className="text-small text-text-3 mb-1">
           Estimated earnings ({shareCount} free shares · {tenure.label})
         </div>

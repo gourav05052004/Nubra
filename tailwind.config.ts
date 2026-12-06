@@ -15,6 +15,8 @@ const config: Config = {
         "text-3": "var(--text-3)",
         "text-inverse": "var(--text-inverse)",
         accent: "var(--accent)",
+        "accent-soft": "var(--ground-alt)",
+        "pale-sky": "var(--surface)",
         action: "var(--action)",
         "action-label": "var(--action-label)",
         "status-error": "var(--status-error)",

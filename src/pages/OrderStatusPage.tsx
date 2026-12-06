@@ -115,11 +115,11 @@ export function OrderStatusPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {(order.status === "Matched" || order.status === "Active") && (
-              <span className="px-3 py-1.5 border-2 border-status-ok bg-status-ok-tint text-status-ok font-mono font-medium text-small tracking-wider">
+              <span className="px-3 py-1.5 border-2 border-status-ok bg-status-ok-tint text-status-ok font-mono font-bold text-small tracking-wider shadow-[3px_3px_0_0_#04080F]">
                 MATCHED
               </span>
             )}
-            <div className="text-small font-mono text-text-2 bg-surface px-3 py-1.5 border border-hairline">
+            <div className="text-small font-mono text-text bg-surface px-3 py-1.5 border-2 border-text shadow-[2px_2px_0_0_#04080F]">
               Fee: {order.feePct.toFixed(1)}% p.a. · {order.tenureMonths}m
             </div>
           </div>
@@ -299,12 +299,12 @@ export function OrderStatusPage() {
             />
 
             {/* Square two-segment quantity strip */}
-            <div className="bg-surface p-5">
+            <div className="bg-surface brutal-card p-5">
               <div className="flex justify-between text-small font-mono mb-2">
                 <span>Matched: {order.matchedQty} shares ({matchedPct}%)</span>
                 <span>Pending: {order.qty - order.matchedQty} shares</span>
               </div>
-              <div className="w-full h-5 bg-ground border border-text flex">
+              <div className="w-full h-5 bg-ground border-2 border-text flex">
                 <div
                   className="bg-status-ok h-full"
                   style={{ width: `${matchedPct}%` }}
@@ -354,7 +354,7 @@ export function OrderStatusPage() {
 
         {/* Inline fee modifier */}
         {editingFee && (
-          <div className="bg-surface p-5 border border-text space-y-3">
+          <div className="bg-surface brutal-card p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="modify-fee-input"
@@ -375,7 +375,7 @@ export function OrderStatusPage() {
                 max="25"
                 value={newFeeInput}
                 onChange={(e) => setNewFeeInput(e.target.value)}
-                className="min-h-[44px] px-3 bg-ground border border-hairline font-mono text-base w-36"
+                className="min-h-[44px] px-3 bg-ground border-2 border-text font-mono text-base w-36"
               />
               <button
                 type="button"
@@ -398,30 +398,30 @@ export function OrderStatusPage() {
         {/* Skeleton loader for 1.5s Submitted / Checking states */}
         {(order.status === "Submitted" || order.status === "Checking") && (
           <div
-            className="bg-surface p-6 border border-hairline space-y-3"
+            className="bg-surface brutal-card p-6 space-y-3"
             aria-label="Loading order confirmation"
           >
             <div className="flex items-center gap-3">
-              <span className="w-3 h-3 bg-text animate-square-pulse inline-block" />
+              <span className="w-3 h-3 bg-accent border border-text animate-square-pulse inline-block" />
               <span className="text-small font-mono text-text-2">
                 Syncing with exchange SLBM order book…
               </span>
             </div>
-            <div className="h-4 w-2/3 bg-ground animate-square-pulse" />
-            <div className="h-4 w-1/2 bg-ground animate-square-pulse" />
+            <div className="h-4 w-2/3 bg-ground border border-text animate-square-pulse" />
+            <div className="h-4 w-1/2 bg-ground border border-text animate-square-pulse" />
           </div>
         )}
 
         {/* 2-column balanced layout at 1440px */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Vertical Timeline */}
-          <div className="lg:col-span-7 bg-surface p-6">
+          <div className="lg:col-span-7 bg-surface brutal-card p-6">
             <div className="flex items-center justify-between gap-2 mb-5">
               <h2 className="text-h2">Order timeline</h2>
               {order.status === "Pending" && (
-                <div className="flex items-center gap-2 text-small font-mono px-2.5 py-1 bg-ground border border-text">
+                <div className="flex items-center gap-2 text-small font-mono px-2.5 py-1 bg-ground-alt border-2 border-text shadow-[2px_2px_0_0_#04080F]">
                   <span
-                    className="w-2.5 h-2.5 bg-text animate-square-pulse inline-block"
+                    className="w-2.5 h-2.5 bg-accent border border-text animate-square-pulse inline-block"
                     aria-hidden="true"
                   />
                   <span>Searching for borrower · {mins}:{secs}</span>
@@ -438,7 +438,7 @@ export function OrderStatusPage() {
 
           {/* Right: Order Details + What happens next */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-surface p-6 space-y-3 font-mono text-small">
+            <div className="bg-surface brutal-card p-6 space-y-3 font-mono text-small">
               <div className="flex items-center justify-between">
                 <span className="text-small uppercase tracking-wider text-text-3 font-sans">
                   Order snapshot
@@ -471,7 +471,7 @@ export function OrderStatusPage() {
               </div>
             </div>
 
-            <div className="bg-surface p-6">
+            <div className="bg-ground-alt brutal-card p-6">
               <div className="flex items-start gap-3">
                 <Clock className="w-5 h-5 shrink-0 mt-0.5 text-text" aria-hidden="true" />
                 <div className="space-y-1">

@@ -7,7 +7,7 @@ export function NotFoundPage() {
     <div className="min-h-screen flex flex-col bg-ground text-text">
       <AppHeader />
       <main className="flex-1 container-page py-16">
-        <div className="bg-surface border border-hairline p-8 max-w-xl space-y-4">
+        <div className="bg-surface brutal-card-lg p-8 max-w-xl space-y-4">
           <div className="font-mono text-small uppercase tracking-wider text-text-3">
             404 · Page not found
           </div>

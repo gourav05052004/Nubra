@@ -3,34 +3,35 @@
 @tailwind utilities;
 
 :root {
-  --ground: #f4f1ea;
-  --ground-alt: #b9dbfd;
-  --ground-inverse: #141314;
-  --surface: #ebe8e2;
-  --hairline: #d5d2cc;
+  /* 5-Color Neubrutalist Palette */
+  --ground: #DAE3E5;         /* Alabaster Grey */
+  --ground-alt: #A1C6EA;     /* Powder Blue */
+  --ground-inverse: #04080F; /* Ink Black */
+  --surface: #BBD1EA;        /* Pale Sky */
+  --hairline: #5E7896;       /* Muted Steel Border */
 
-  --text: #000000;
-  --text-2: #323232;
-  --text-3: #4c4c4c;
-  --text-inverse: #fcfcfd;
+  --text: #04080F;           /* Ink Black */
+  --text-2: #111B2B;         /* Deep Slate Ink */
+  --text-3: #1E2D45;         /* Muted Slate Ink */
+  --text-inverse: #DAE3E5;   /* Alabaster Grey */
 
-  --accent: #0068ad;
-  --action: #0f0f0e;
-  --action-label: #fcfcfd;
+  --accent: #507DBC;         /* Glaucous */
+  --action: #507DBC;         /* Glaucous CTA */
+  --action-label: #04080F;   /* Ink Black */
 
-  /* added for the SLBM journey */
-  --status-error: #a61b1b;
-  --status-error-tint: #f1dcd6;
-  --status-warn: #7a4a00;
-  --status-warn-tint: #efe2c4;
-  --status-ok: #1f6b3a;
-  --status-ok-tint: #d9e8dc;
+  /* Semantic order statuses */
+  --status-error: #991B1B;
+  --status-error-tint: #FDE2E2;
+  --status-warn: #78350F;
+  --status-warn-tint: #FEF0C7;
+  --status-ok: #14532D;
+  --status-ok-tint: #DCFCE7;
 
   --font-display: "IBM Plex Sans", system-ui, sans-serif;
   --font-body: "IBM Plex Mono", ui-monospace, monospace;
 
   --fs-body: 16px;
-  --fs-display: 112px;
+  --fs-display: 108px;
   --margin: 24px;
   --radius: 0;
 }
@@ -99,32 +100,36 @@ a {
 }
 ::-webkit-scrollbar-track {
   background: var(--surface);
+  border-left: 2px solid var(--text);
 }
 ::-webkit-scrollbar-thumb {
-  background: #4c4c4c;
+  background: var(--accent);
+  border: 1px solid var(--text);
 }
 
 /* Display & In-app type utilities */
 .text-display {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  line-height: 0.98;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .text-h1 {
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 1.05;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .text-h2 {
   font-family: var(--font-display);
   font-size: 24px;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .text-figure {
@@ -163,38 +168,70 @@ a {
   }
 }
 
-/* Square UI button primitives */
+/* Neubrutalist elevation & interactive utilities */
+.brutal-card {
+  border: 2px solid var(--text);
+  box-shadow: 4px 4px 0 0 var(--text);
+}
+
+.brutal-card-lg {
+  border: 2px solid var(--text);
+  box-shadow: 6px 6px 0 0 var(--text);
+}
+
+.brutal-card-sm {
+  border: 2px solid var(--text);
+  box-shadow: 3px 3px 0 0 var(--text);
+}
+
+.brutal-card-inverse {
+  border: 2px solid var(--ground-alt);
+  box-shadow: 4px 4px 0 0 var(--accent);
+}
+
+.brutal-card-lg-inverse {
+  border: 2px solid var(--ground-alt);
+  box-shadow: 6px 6px 0 0 var(--accent);
+}
+
+/* Neubrutalist UI button primitives */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 14px 24px;
+  padding: 12px 22px;
   background: var(--action);
   color: var(--action-label);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
-  border: 1px solid var(--action);
+  border: 2px solid var(--text);
+  box-shadow: 4px 4px 0 0 var(--text);
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
 }
 .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--ground);
+  background: var(--ground-alt);
   color: var(--text);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--text);
 }
 .btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--surface);
   color: var(--text);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--text);
 }
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: #8a8884;
-  border-color: #8a8884;
-  color: #f4f1ea;
+  background: #9DB2C9;
+  border-color: #3D5068;
+  color: var(--text);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -204,24 +241,32 @@ a {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 14px 24px;
-  background: transparent;
+  padding: 12px 22px;
+  background: var(--ground);
   color: var(--text);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
-  border: 1px solid var(--text);
+  border: 2px solid var(--text);
+  box-shadow: 3px 3px 0 0 var(--text);
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
 }
 .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--surface);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--text);
+}
+.btn-secondary:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--text);
 }
 .btn-secondary:disabled,
 .btn-secondary[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: 0.55;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -231,19 +276,27 @@ a {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 14px 24px;
-  background: var(--text-inverse);
+  padding: 12px 22px;
+  background: var(--ground-alt);
   color: var(--ground-inverse);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
-  border: 1px solid var(--text-inverse);
+  border: 2px solid var(--text-inverse);
+  box-shadow: 4px 4px 0 0 var(--accent);
   cursor: pointer;
   text-decoration: none;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
 }
 .btn-inverse:hover {
-  background: #e2e0da;
+  background: var(--text-inverse);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--accent);
+}
+.btn-inverse:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--accent);
 }
 
 .btn-inverse-outline {
@@ -252,40 +305,48 @@ a {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 14px 24px;
+  padding: 12px 22px;
   background: transparent;
   color: var(--text-inverse);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.2;
-  border: 1px solid var(--text-inverse);
+  border: 2px solid var(--ground-alt);
+  box-shadow: 3px 3px 0 0 var(--accent);
   cursor: pointer;
   text-decoration: none;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
 }
 .btn-inverse-outline:hover {
-  background: rgba(252, 252, 253, 0.1);
+  background: var(--accent);
+  color: var(--ground-inverse);
+  border-color: var(--text-inverse);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--ground-alt);
 }
 
-/* Ledger-grid texture (4% opacity) for hero & process bands only */
+/* Ledger-grid texture (Ink Black lines) for Powder Blue hero & process bands */
 .ledger-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(4, 8, 15, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(4, 8, 15, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Tonal lift for interactive rows (no shadow) */
+/* Neubrutalist row lift */
 .row-lift {
-  transition: background-color 120ms ease;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 110ms ease;
 }
 .row-lift:hover {
-  background-color: #e2dfd7;
+  background-color: var(--ground-alt);
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 0 var(--text);
 }
 
-/* Lucide icon global defaults: 1.5 stroke, square caps & miter joins */
+/* Lucide icon global defaults: 1.75 stroke, square caps & miter joins */
 svg.lucide {
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
@@ -295,25 +356,28 @@ input[type="range"].square-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
-  background: rgba(252, 252, 253, 0.25);
+  height: 10px;
+  background: var(--accent);
+  border: 2px solid var(--ground-alt);
   outline: none;
   cursor: pointer;
 }
 input[type="range"].square-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
-  background: var(--text-inverse);
+  width: 24px;
+  height: 24px;
+  background: var(--ground-alt);
   border: 2px solid var(--ground-inverse);
+  box-shadow: 2px 2px 0 0 var(--accent);
   cursor: pointer;
 }
 input[type="range"].square-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  background: var(--text-inverse);
+  width: 24px;
+  height: 24px;
+  background: var(--ground-alt);
   border: 2px solid var(--ground-inverse);
+  box-shadow: 2px 2px 0 0 var(--accent);
   cursor: pointer;
 }
 

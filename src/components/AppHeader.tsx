@@ -15,8 +15,8 @@ export function AppHeader() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 bg-ground">
-      <div className="container-page flex items-center justify-between py-4 min-h-[72px]">
+    <header className="sticky top-0 z-40 bg-ground border-b-2 border-text">
+      <div className="container-page flex items-center justify-between py-3.5 min-h-[72px]">
         <div className="flex items-center gap-3">
           <Link
             to="/holdings"
@@ -30,7 +30,7 @@ export function AppHeader() {
         {/* Desktop nav */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-3"
         >
           {NAV_LINKS.map((item) => {
             const active =
@@ -41,8 +41,10 @@ export function AppHeader() {
               <Link
                 key={item.label}
                 to={item.to}
-                className={`text-base font-mono no-underline hover:underline ${
-                  active ? "text-text font-medium underline" : "text-text-2"
+                className={`text-base font-mono no-underline px-3 py-1.5 border-2 transition-colors ${
+                  active
+                    ? "bg-ground-alt border-text text-text font-semibold shadow-[2px_2px_0_0_#04080F]"
+                    : "border-transparent text-text-2 hover:border-text hover:bg-surface"
                 }`}
               >
                 {item.label}
@@ -84,7 +86,7 @@ export function AppHeader() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="md:hidden bg-surface border-t border-b border-hairline"
+          className="md:hidden bg-surface border-t-2 border-b-2 border-text"
         >
           <div className="container-page py-4 flex flex-col gap-2">
             {NAV_LINKS.map((item) => (

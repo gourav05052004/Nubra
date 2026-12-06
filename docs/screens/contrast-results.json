@@ -1,5 +1,396 @@
 {
   "wcagFailures": [],
-  "apcaBodyBelow75": [],
-  "apcaMissCount": 0
+  "apcaBodyBelow75": [
+    {
+      "route": "mobile:holdings",
+      "pair": {
+        "sample": "Portfolio value",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "mobile:holdings",
+      "pair": {
+        "sample": "Est. 3-month potential",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "mobile:holdings",
+      "pair": {
+        "sample": "Explore SLBM",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "mobile:holdings",
+      "pair": {
+        "sample": "All (5)",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "mobile:stock-reliance",
+      "pair": {
+        "sample": "NSE · Equity",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "mobile:stock-reliance",
+      "pair": {
+        "sample": "Free (unpledged)",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "mobile:stock-reliance",
+      "pair": {
+        "sample": "88",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 18,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "mobile:slbm-landing",
+      "pair": {
+        "sample": "See my eligible shares",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "mobile:slbm-landing",
+      "pair": {
+        "sample": "Clearing-corporation settled · Borrower posts co",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    },
+    {
+      "route": "mobile:slbm-landing",
+      "pair": {
+        "sample": "nubra.in/slbm/lend/",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "mobile:slbm-landing",
+      "pair": {
+        "sample": "01 · Qty set",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "mobile:slbm-landing",
+      "pair": {
+        "sample": "Series:",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "mobile:order-ticket",
+      "pair": {
+        "sample": "Step 1 of 2 · Lend order ticket",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    },
+    {
+      "route": "mobile:order-ticket",
+      "pair": {
+        "sample": "Free:",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "mobile:order-ticket",
+      "pair": {
+        "sample": "3 months",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "mobile:order-ticket",
+      "pair": {
+        "sample": "Recommended",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 12,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:holdings",
+      "pair": {
+        "sample": "Holdings",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "desktop:holdings",
+      "pair": {
+        "sample": "Start lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:holdings",
+      "pair": {
+        "sample": "Portfolio value",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "desktop:holdings",
+      "pair": {
+        "sample": "Est. 3-month potential",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "Start lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "NSE · Equity",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "Free (unpledged)",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "desktop:stock-reliance",
+      "pair": {
+        "sample": "88",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 18,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "desktop:slbm-landing",
+      "pair": {
+        "sample": "SLBM",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "desktop:slbm-landing",
+      "pair": {
+        "sample": "Start lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:slbm-landing",
+      "pair": {
+        "sample": "Clearing-corporation settled · Borrower posts co",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    },
+    {
+      "route": "desktop:slbm-landing",
+      "pair": {
+        "sample": "nubra.in/slbm/lend/",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
+      "route": "desktop:slbm-landing",
+      "pair": {
+        "sample": "Series:",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 7.77,
+        "wcagPass": true,
+        "apcaLc": 65.3
+      }
+    },
+    {
+      "route": "desktop:order-ticket",
+      "pair": {
+        "sample": "Step 1 of 2 · Lend order ticket",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    }
+  ],
+  "apcaMissCount": 33
 }

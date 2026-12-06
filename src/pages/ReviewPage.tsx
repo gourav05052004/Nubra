@@ -110,8 +110,8 @@ export function ReviewPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Receipt-style ledger slip */}
-          <div className="lg:col-span-7 bg-surface border border-text p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
+          <div className="lg:col-span-7 bg-surface brutal-card-lg p-6 space-y-5">
+            <div className="flex items-center justify-between border-b-2 border-text pb-3">
               <div>
                 <div className="text-small uppercase tracking-wider text-text-3">
                   SLBM Order Ledger Slip
@@ -162,7 +162,7 @@ export function ReviewPage() {
           {/* Right: Charges + Framed Consent + Place CTA */}
           <div className="lg:col-span-5 space-y-6">
             {/* Charges */}
-            <div className="bg-surface p-6 border border-hairline space-y-3">
+            <div className="bg-surface brutal-card p-6 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-small uppercase tracking-wider text-text-3">
                   Charges &amp; fees
@@ -179,12 +179,12 @@ export function ReviewPage() {
             </div>
 
             {/* Required plain-language consent checkbox (clearly framed) */}
-            <div className="bg-surface p-6 border-2 border-text">
-              <div className="text-small font-mono uppercase tracking-wider text-text mb-3">
+            <div className="bg-ground-alt brutal-card-lg p-6">
+              <div className="text-small font-mono uppercase tracking-wider text-text font-semibold mb-3">
                 Required consent
               </div>
               <label className="flex items-start gap-3 cursor-pointer">
-                <span className="relative flex items-center justify-center w-6 h-6 mt-0.5 shrink-0 border-2 border-text bg-ground focus-within:outline focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2">
+                <span className="relative flex items-center justify-center w-6 h-6 mt-0.5 shrink-0 border-2 border-text bg-ground shadow-[2px_2px_0_0_#04080F] focus-within:outline focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2">
                   <input
                     type="checkbox"
                     checked={consented}
