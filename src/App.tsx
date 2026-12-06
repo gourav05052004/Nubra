@@ -1,10 +1,13 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DemoControls } from "@/components/DemoControls";
 import { ToastContainer } from "@/components/ToastContainer";
 import { useSlbmStore } from "@/state/store";
 
+const HomePage = lazy(() =>
+  import("@/pages/HomePage").then((m) => ({ default: m.HomePage }))
+);
 const HoldingsPage = lazy(() =>
   import("@/pages/HoldingsPage").then((m) => ({ default: m.HoldingsPage }))
 );
@@ -53,7 +56,7 @@ function AnimatedRoutes() {
       >
         <Suspense fallback={<RouteFallback />}>
           <Routes location={location}>
-            <Route path="/" element={<Navigate to="/holdings" replace />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/holdings" element={<HoldingsPage />} />
             <Route path="/stock/:symbol" element={<StockPage />} />
             <Route path="/slbm" element={<SlbmLandingPage />} />

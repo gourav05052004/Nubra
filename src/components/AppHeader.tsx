@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 
 const NAV_LINKS = [
+  { to: "/", label: "Home" },
   { to: "/holdings", label: "Holdings" },
   { to: "/slbm", label: "SLBM" },
   { to: "/slbm/my-lending", label: "My Lending" },
@@ -19,7 +20,7 @@ export function AppHeader() {
       <div className="container-page flex items-center justify-between py-3.5 min-h-[72px]">
         <div className="flex items-center gap-3">
           <Link
-            to="/holdings"
+            to="/"
             className="text-text no-underline flex items-center"
             aria-label="Nubra SLBM Home"
           >

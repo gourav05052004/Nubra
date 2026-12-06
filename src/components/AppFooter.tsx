@@ -28,6 +28,11 @@ export function AppFooter() {
             </div>
             <ul className="space-y-2 text-small">
               <li>
+                <Link to="/" className="text-text-2 hover:text-text">
+                  Home
+                </Link>
+              </li>
+              <li>
                 <Link to="/holdings" className="text-text-2 hover:text-text">
                   Holdings
                 </Link>

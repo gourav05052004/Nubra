@@ -2,6 +2,71 @@
   "wcagFailures": [],
   "apcaBodyBelow75": [
     {
+      "route": "mobile:home",
+      "pair": {
+        "sample": "Nubra SLBM · Securities Lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "mobile:home",
+      "pair": {
+        "sample": "Long-term shares don't have to sit idle in demat",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    },
+    {
+      "route": "mobile:home",
+      "pair": {
+        "sample": "Read section",
+        "fg": "rgb(161,198,234)",
+        "bg": "rgb(4,8,15)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 69.7
+      }
+    },
+    {
+      "route": "mobile:home",
+      "pair": {
+        "sample": "High demand",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "mobile:home",
+      "pair": {
+        "sample": "Reliance Industries Ltd",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
       "route": "mobile:holdings",
       "pair": {
         "sample": "Portfolio value",
@@ -210,6 +275,71 @@
       }
     },
     {
+      "route": "desktop:home",
+      "pair": {
+        "sample": "Home",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 70.9
+      }
+    },
+    {
+      "route": "desktop:home",
+      "pair": {
+        "sample": "Start lending",
+        "fg": "rgb(4,8,15)",
+        "bg": "rgb(80,125,188)",
+        "fontSizePx": 16,
+        "isLarge": false,
+        "wcag2": 4.78,
+        "wcagPass": true,
+        "apcaLc": 35.2
+      }
+    },
+    {
+      "route": "desktop:home",
+      "pair": {
+        "sample": "Long-term shares don't have to sit idle in demat",
+        "fg": "rgb(17,27,43)",
+        "bg": "rgb(161,198,234)",
+        "fontSizePx": 18,
+        "isLarge": false,
+        "wcag2": 9.69,
+        "wcagPass": true,
+        "apcaLc": 69.1
+      }
+    },
+    {
+      "route": "desktop:home",
+      "pair": {
+        "sample": "Read section",
+        "fg": "rgb(161,198,234)",
+        "bg": "rgb(4,8,15)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 11.25,
+        "wcagPass": true,
+        "apcaLc": 69.7
+      }
+    },
+    {
+      "route": "desktop:home",
+      "pair": {
+        "sample": "Reliance Industries Ltd",
+        "fg": "rgb(30,45,69)",
+        "bg": "rgb(187,209,234)",
+        "fontSizePx": 13,
+        "isLarge": false,
+        "wcag2": 8.85,
+        "wcagPass": true,
+        "apcaLc": 72.3
+      }
+    },
+    {
       "route": "desktop:holdings",
       "pair": {
         "sample": "Holdings",
@@ -260,137 +390,7 @@
         "wcagPass": true,
         "apcaLc": 65.3
       }
-    },
-    {
-      "route": "desktop:stock-reliance",
-      "pair": {
-        "sample": "Start lending",
-        "fg": "rgb(4,8,15)",
-        "bg": "rgb(80,125,188)",
-        "fontSizePx": 16,
-        "isLarge": false,
-        "wcag2": 4.78,
-        "wcagPass": true,
-        "apcaLc": 35.2
-      }
-    },
-    {
-      "route": "desktop:stock-reliance",
-      "pair": {
-        "sample": "NSE · Equity",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(187,209,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 8.85,
-        "wcagPass": true,
-        "apcaLc": 72.3
-      }
-    },
-    {
-      "route": "desktop:stock-reliance",
-      "pair": {
-        "sample": "Free (unpledged)",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 7.77,
-        "wcagPass": true,
-        "apcaLc": 65.3
-      }
-    },
-    {
-      "route": "desktop:stock-reliance",
-      "pair": {
-        "sample": "88",
-        "fg": "rgb(4,8,15)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 18,
-        "isLarge": false,
-        "wcag2": 11.25,
-        "wcagPass": true,
-        "apcaLc": 70.9
-      }
-    },
-    {
-      "route": "desktop:slbm-landing",
-      "pair": {
-        "sample": "SLBM",
-        "fg": "rgb(4,8,15)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 16,
-        "isLarge": false,
-        "wcag2": 11.25,
-        "wcagPass": true,
-        "apcaLc": 70.9
-      }
-    },
-    {
-      "route": "desktop:slbm-landing",
-      "pair": {
-        "sample": "Start lending",
-        "fg": "rgb(4,8,15)",
-        "bg": "rgb(80,125,188)",
-        "fontSizePx": 16,
-        "isLarge": false,
-        "wcag2": 4.78,
-        "wcagPass": true,
-        "apcaLc": 35.2
-      }
-    },
-    {
-      "route": "desktop:slbm-landing",
-      "pair": {
-        "sample": "Clearing-corporation settled · Borrower posts co",
-        "fg": "rgb(17,27,43)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 9.69,
-        "wcagPass": true,
-        "apcaLc": 69.1
-      }
-    },
-    {
-      "route": "desktop:slbm-landing",
-      "pair": {
-        "sample": "nubra.in/slbm/lend/",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(187,209,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 8.85,
-        "wcagPass": true,
-        "apcaLc": 72.3
-      }
-    },
-    {
-      "route": "desktop:slbm-landing",
-      "pair": {
-        "sample": "Series:",
-        "fg": "rgb(30,45,69)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 7.77,
-        "wcagPass": true,
-        "apcaLc": 65.3
-      }
-    },
-    {
-      "route": "desktop:order-ticket",
-      "pair": {
-        "sample": "Step 1 of 2 · Lend order ticket",
-        "fg": "rgb(17,27,43)",
-        "bg": "rgb(161,198,234)",
-        "fontSizePx": 13,
-        "isLarge": false,
-        "wcag2": 9.69,
-        "wcagPass": true,
-        "apcaLc": 69.1
-      }
     }
   ],
-  "apcaMissCount": 33
+  "apcaMissCount": 43
 }

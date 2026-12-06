@@ -27,6 +27,7 @@ test.describe("C2, C3, C4: Invariants, Accessibility, Contrast & Visual Screens"
       const consoleIssues = attachConsoleGuards(page);
 
       const routes = [
+        { name: "home", url: "/" },
         { name: "holdings", url: "/holdings" },
         { name: "stock-reliance", url: "/stock/reliance" },
         { name: "slbm-landing", url: "/slbm" },
