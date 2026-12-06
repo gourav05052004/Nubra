@@ -28,8 +28,8 @@ const EARN_ROWS = [
   },
   {
     Icon: Gift,
-    label: "Dividend treatment",
-    detail: "Corporate actions & dividends follow applicable exchange/clearing rules (subject to verification).",
+    label: "Dividend & corporate actions",
+    detail: "Cash dividends pass through via clearing corporation; bonuses & mergers follow exchange foreclosure rules.",
   },
 ];
 

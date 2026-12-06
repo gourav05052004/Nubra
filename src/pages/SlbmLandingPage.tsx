@@ -19,7 +19,7 @@ import { TENURE_OPTIONS } from "@/mocks/holdings";
 const FAQ_ITEMS = [
   {
     q: "Is it safe to lend my shares?",
-    a: "Your shares stay yours. Every SLBS contract is settled through the exchange's clearing corporation, which guarantees settlement and collects collateral from the borrower.",
+    a: "Your beneficial ownership stays intact. Every SLBS contract is cleared through the exchange's clearing corporation, which collects borrower collateral and manages settlement & reverse-leg obligations under clearing rules.",
   },
   {
     q: "What do I give up while shares are on loan?",

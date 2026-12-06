@@ -6,9 +6,12 @@ Built from `/docs/Nubra_SLBM_PRD.md`, `/docs/Nubra_SLBM_Tech_Stack.md` (Section 
 
 ---
 
-## Repository
+## Live Demo & Repository
 
-https://github.com/gourav05052004/Nubra
+- **Live Prototype:** https://nubra-omega.vercel.app/ (public access, no login required)
+- **GitHub Repository:** https://github.com/gourav05052004/Nubra
+- **Reviewer Guide:** [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md)
+- **Final QA & Domain Report:** [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md)
 
 ### GitHub Repo "About" Suggestion
 
@@ -91,3 +94,4 @@ Every item below is an unconfirmed assumption from the PRD/Design/Tech Stack and
 6. **Recall rules & timelines (`[VERIFY]`):** Early recall return timing and accrued/forfeited fee treatment are governed by exchange & clearing rules (no guaranteed `T+2` promise).
 7. **Tax treatment (`[VERIFY with tax advisor]`):** Static FAQ note only; no tax calculation or reporting in v1.
 8. **Eligibility reasons (`[VERIFY]`):** `TCS` ineligibility reason (`"Not in the exchange SLBM eligible list for the current series."`) is illustrative.
+9. **SLBS trading hours & corporate actions (verified against NSE / NCL docs, operational confirmation required):** NSE SLBS trades 9:00 AM–5:00 PM IST; standard monthly series (`01`–`12`) settle reverse-leg on the first Thursday of the expiry month; cash dividends pass through via NCL while bonus/merger corporate actions trigger mandatory foreclosure with pro-rata fee refund. All mock figures remain illustrative.

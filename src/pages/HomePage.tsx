@@ -61,7 +61,7 @@ const CORE_QUESTIONS = [
   {
     num: "01",
     q: "Is it safe?",
-    a: "Exchange clearing corporation guarantees settlement and holds borrower collateral.",
+    a: "Exchange clearing corporation manages settlement & borrower collateral under clearing rules.",
     Icon: ShieldCheck,
     to: "/slbm#safety",
   },

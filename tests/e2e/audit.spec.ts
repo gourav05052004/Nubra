@@ -65,7 +65,7 @@ test.describe("C2, C3, C4: Invariants, Accessibility, Contrast & Visual Screens"
         page.getByText(/cannot sell or pledge the lent shares/i)
       ).toBeVisible();
       await expect(
-        page.getByText(/settled through the exchange's clearing corporation/i)
+        page.getByText(/cleared through the exchange's clearing corporation/i)
       ).toBeVisible();
 
       // Demo controls non-overlap check (desktop docked drawer & collapsed footer)

@@ -293,3 +293,20 @@ verbatim to /PROMPTS.md.
    - Implemented idempotent share accounting (`total`, `pledged`, `reserved`, `lent`, `available`) via `reconcileHoldingsWithOrders()` in `src/state/store.ts` to prevent duplicate lending of the same shares.
    - Replaced annualised `% p.a.` fees and rolling `30/60/90` day tenures with NSE SLBS-aligned per-share (`₹/share`) fees, fixed monthly contract series (`SLBS-JAN27/FEB27/MAR27`) with reverse-leg dates, permitted lot size `1`, separated gross fees from `Subject to confirmation` charges, and removed hardcoded `T+2` recall guarantees.
    - Fixed strict inline validation on `OrderTicketPage`, consistent `F6` empty state across `/slbm`, `?series=` prefill from `/slbm`, `F3` partial-match recovery (`Keep pending`, `Lower fee for remainder`, `Cancel remainder`), `F5` `Recalled` banner + simulated settlement + `Lend again` CTA, and refined analytics (`slbm_first_leg_settled`, `first_time` vs `repeat` lenders, recall reason tracking, `slbm_complaint_flagged`, `slbm_duplicate_blocked`, `slbm_balance_inconsistency`).
+
+
+---
+
+## Subsequent Iteration Prompts (Financial Accuracy, UI/UX Polish & Final Submission)
+
+1. **Neubrutalist Cool Ledger Redesign & Home Hub:**
+   - Applied the 5-color Neubrutalist Cool Ledger palette (`#04080F` Ink Black, `#507DBC` Glaucous, `#A1C6EA` Powder Blue, `#BBD1EA` Pale Sky, `#DAE3E5` Alabaster Grey) with sharp `0px` geometry, and created the `/` Home landing hub with the 5-step guided journey.
+2. **Audit-Driven Functional & Financial Accuracy Fixes:**
+   - Implemented idempotent share-accounting reconciliation (`total`, `pledged`, `reserved`, `lent`, `available`) across holdings and orders.
+   - Replaced annualised `% p.a.` fees with `₹/share` fees and fixed monthly SLBS contract series (`SLBS-JAN27/FEB27/MAR27`) aligned with official NSE / NCL SLBS rules (lot size `1`, first-Thursday reverse-leg settlement, non-guaranteed recall timelines).
+   - Fixed strict inline validation on `/slbm/lend/:symbol`, preserved selected series from `/slbm` estimator, fixed `F3` partial-match remainder actions, and implemented `F5` simulated recall settlement.
+3. **10-Phase UI/UX & Typography Refinement:**
+   - Separated typography roles (`IBM Plex Sans` for headings, prose, explanations, and buttons; `IBM Plex Mono` with `tabular-nums` for symbols, rupee figures, quantities, and tags).
+   - Made Holdings opportunity banner filter-responsive, added explicit `Total / Available / Pledged / Reserved / Lent` badges, expanded gross vs. charges breakdown on Estimator & Review (`Not calculated in this prototype`), added `"Not reached"` states on Rejected/Cancelled timelines, cleared stale toasts on new orders, and made `Demo controls` visually subtle.
+4. **Final Submission Package:**
+   - Verified official NSE / NSE Clearing SLBS rules, refined North Star (`Monthly Unique Successful Lenders`) and 10-step funnel metrics with denominators, generated `REVIEWER_GUIDE.md`, `FINAL_QA_REPORT.md`, exported user flow diagram, and compiled `Nubra_SLBM_Submission_Final.docx`.
